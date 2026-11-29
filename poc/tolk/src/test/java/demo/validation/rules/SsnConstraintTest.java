@@ -108,11 +108,11 @@ public class SsnConstraintTest  extends JolcTestBase {
     private Value SsnConstraint() {
         String source = """
             + demo.validation.domain.Person;
-            #! class SsnConstraint extends Constraint[Person] {
+            #! class SsnConstraint : Constraint[Person] {
                 #: Boolean isValid(Person person) {
                     ^ #isValid(person #ssn)
                 }
-                #> Boolean isValid(Long ssn) {
+                #- Boolean isValid(Long ssn) {
                     ^ 97 - ((ssn / 100) % 97) == (ssn % 100)
                 }
                 #: Issue getIssue(Person person,  ExecutionContext executionContext) {

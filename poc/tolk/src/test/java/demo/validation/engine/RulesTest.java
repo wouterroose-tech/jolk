@@ -36,20 +36,20 @@ public class RulesTest extends JolcTestBase {
 
     private Value zipConstraint() {
         String source = """
-            #! class ZipConstraint extends Constraint[ContactForm] {
+            final class ZipConstraint extends Constraint[ContactForm] {
                 Boolean satisfiesPreCondition(ContactForm form, ExecutionContext executionContext) {
                     ^ form #zipCode #isPresent
                 }
-                #: Boolean isValid(ContactForm form) {
+                protected Boolean isValid(ContactForm form) {
                     ^ #isMalinesArea(form #zipCode)
                 }
-                #> Boolean isMalinesArea(Int zipCode) {
+                private Boolean isMalinesArea(Int zipCode) {
                     ^ GeoGraphicalService #GGS #exists(zipCode) && MECHELEN #contains(zipCode)
                 }
-                #: Issue getIssue(ContactForm form,  ExecutionContext executionContext) {
+                protected Issue getIssue(ContactForm form,  ExecutionContext executionContext) {
                     ^ Issue #new(form, "ZIP_INVALID",  Level #ERROR)
                 }
-                #: Interrupt interrupt() {
+                protected Interrupt interrupt() {
                     ^ FORM_INTERRUPT
                 }
             }""";
@@ -58,14 +58,14 @@ public class RulesTest extends JolcTestBase {
 
     private Value ssnConstraint() {
         String source = """
-            #! class SsnConstraint extends Constraint[Person] {
+            #! class SsnConstraint : Constraint[Person] {
                 Boolean satisfiesPreCondition(Person person, ExecutionContext executionContext) {
                     ^ person #ssn #isPresent
                 }
                 #: Boolean isValid(Person person) {
                     ^ #isValid(person #ssn)
                 }
-                #> Boolean isValid(Long ssn) {
+                #- Boolean isValid(Long ssn) {
                     ^ (ssn / 100 / 97) != (ssn % 97)
                 }
                 #: Issue getIssue(Person person,  ExecutionContext executionContext) {

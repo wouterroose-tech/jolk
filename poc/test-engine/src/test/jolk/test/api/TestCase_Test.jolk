@@ -82,7 +82,7 @@ class TestCase_Test extends TestCase {
         #assertThrows(self ##fail, RuntimeException)
     }
     
-    #> assertFailure(Closure test) {
+    private assertFailure(Closure test) {
         test #catch { AssertionSignal e -> ^ #success() };
         #fail
     }

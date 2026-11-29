@@ -82,7 +82,7 @@ class TestCase extends Test {
         #throw("Assertion Mismatch: Expected exception was not thrown")
     }
 
-    #> throw(String message) {
+    private throw(String message) {
         AssertionSignal #new(message) #throw
     }
 

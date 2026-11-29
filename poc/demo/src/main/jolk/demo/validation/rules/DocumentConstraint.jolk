@@ -10,13 +10,13 @@
 ///
 /// @author Wouter Roose
 
-#! class DocumentConstraint extends Constraint[Document] {
+#! class DocumentConstraint : Constraint[Document] {
 
     #: Boolean isValid(Document document) {
         ^ #isValidType(document #type)
     }
 
-    #> Boolean isValidType(String type) {
+    #- Boolean isValidType(String type) {
         ^ type ~~ "pdf" || type ~~ "jpg"
     }
 

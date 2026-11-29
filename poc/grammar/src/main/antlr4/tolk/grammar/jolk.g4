@@ -24,8 +24,9 @@ type_category    : CLASS | VALUE | RECORD | ENUM | PROTOCOL ;
 type_bound       : type type_contracts? ;
 type             : self_type | (identifier DOT)* MetaId type_args? ;
 type_args        : LBRACK type_bound (COMMA type_bound)* RBRACK ;
-type_contracts   : EXTENDS type (IMPLEMENTS type (AMP type)*)?
-                 | IMPLEMENTS type (AMP type)* ;
+type_contracts   : type_inheritance?  type_conjunction? ;
+type_inheritance : (EXTENDS | COLON) type ;
+type_conjunction : (IMPLEMENTS | AMP) type (COMMA type)* ;
 
 type_mbr         : annotation* (member | enum_constant) ;
 member           : META? state SEMI | modifiers META? method ;
@@ -175,7 +176,7 @@ DIV: '/';
 MOD: '%';
 POW: '**';
 CARET: '^';
-MODIFIER: '#' ( ('<'|'~'|':'|'>') ('?'|'!')? | ('?'|'!') );
+MODIFIER: '#' ( ('+'|'~'|':'|'-') ('?'|'!')? | ('?'|'!') );
 HASH: '#';
 HASH_HASH: '##';
 AT: '@';

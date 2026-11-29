@@ -110,14 +110,14 @@ class ContactFormTest extends TestCase {
         #assertTrue(formA !~ formB)
     }
 
-    #> Person getPerson() {
+    Person getPerson() {
         ^ Person #new
             #ssn(12345678939)
             #firstName("John")
             #lastName("Doe");
     }
 
-    #> Document getDocument(String name) {
+    Document getDocument(String name) {
         ^ Document #new (name, "Document description for: " + name, null)
     }
 

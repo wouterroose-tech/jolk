@@ -42,7 +42,7 @@ class ExecutionContext {
         ^ #hasMatch { i -> i #concerns(subject)}
     }
 
-    #! Boolean hasMatch(Predicate[Issue] p) {
+    private Boolean hasMatch(Predicate[Issue] p) {
         ^ #issues #anyMatch(p)
     }
 

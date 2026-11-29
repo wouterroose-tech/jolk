@@ -5,7 +5,7 @@
 ///
 /// @author Wouter Roose
 
-#! class ContactForm {
+final class ContactForm {
     Long id;
     Person person;
     Long zipCode;

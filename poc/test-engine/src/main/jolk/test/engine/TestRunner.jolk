@@ -77,7 +77,7 @@ class TestRunner {
         }
     }
 
-    #> TestResult handle(RuntimeExecption e) {
+    private TestResult handle(RuntimeExecption e) {
         // Exception type verified catch not yet implemented
         (e #getMessage ~~ "DISABLED") ? { ^ TestResult #disabled };
         (e #getMessage #matches("FAILURE")) ? { ^ TestResult #failed(e) };

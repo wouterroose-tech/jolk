@@ -16,7 +16,7 @@
 ///
 /// @author Wouter Roose
 
-#! class Interrupt extends RuntimeException {
+private class Interrupt extends RuntimeException {
 
     /// The Sentinel: A unique instance internal to the valdation.
     meta constant Interrupt HALT = Interrupt #new;

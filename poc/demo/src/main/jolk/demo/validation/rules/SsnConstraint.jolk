@@ -12,7 +12,7 @@
 ///
 /// @author Wouter Roose
 
-#! class SsnConstraint extends Constraint[Person] {
+#! class SsnConstraint : Constraint[Person] {
 
     Boolean satisfiesPreCondition(Person person, ExecutionContext executionContext) {
         ^ person #ssn != 0
@@ -22,7 +22,7 @@
         ^ #isValid(person #ssn)
     }
 
-    #> Boolean isValid(Long ssn) {
+    #- Boolean isValid(Long ssn) {
         ^ 97 - ((ssn / 100) % 97) == (ssn % 100)
     }
 

@@ -22,16 +22,30 @@ public class JolcVisitorTest extends JolcTestBase {
     }
 
     @Test
+    void testVisitDeclTypeContract() {
+        eval("class MyClass : Object { }");
+        eval("class MyClass : Object & Interface { }");
+        eval("class MyClass : Object & Interface, Other { }");
+        eval("class MyClass & Interface { }");
+        eval("class MyClass & Interface, Other { }");
+        eval("class MyClass extends Object { }");
+        eval("class MyClass extends Object implements Interface { }");
+        eval("class MyClass extends Object implements Interface, Other { }");
+        eval("class MyClass implements Interface { }");
+        eval("class MyClass implements Interface, Other { }");
+    }
+
+    @Test
     void testVisitDeclVisibility() {
         eval("class MyClass { }");
         eval("private class MyClass { }");
         eval("protected class MyClass { }");
         eval("package class MyClass { }");
         eval("public class MyClass { }");
-        eval("#> class MyClass { }");
+        eval("#- class MyClass { }");
         eval("#: class MyClass { }");
         eval("#~ class MyClass { }");
-        eval("#< class MyClass { }");
+        eval("#+ class MyClass { }");
     }
 
     @Test
@@ -41,6 +55,16 @@ public class JolcVisitorTest extends JolcTestBase {
         eval("final class MyClass { }");
         eval("#? class MyClass { }");
         eval("#! class MyClass { }");
+    }
+
+    @Test
+    void testVisitPackageExpansionProjection() {
+        eval("package tolk.demo;");
+        eval("using tolk.util.*;");
+        eval("using meta jolk.lang.Math.PI;");
+        eval("~ tolk.demo;");
+        eval("+ tolk.util.List;");
+        eval("& jolk.lang.Math.PI;");
     }
 
     @Test
@@ -276,16 +300,6 @@ public class JolcVisitorTest extends JolcTestBase {
             }
         """;
         eval(source);
-    }
-
-    @Test
-    void testVisitPackageAndImports() {
-        eval("package tolk.demo;");
-        eval("~ tolk.demo;");
-        eval("using tolk.util.*;");
-        eval("+ tolk.util.List;");
-        eval("using meta jolk.lang.Math.PI;");
-        eval("& jolk.lang.Math.PI;");
     }
 
     /**

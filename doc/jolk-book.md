@@ -130,7 +130,7 @@ The Jolk grammar defines the language's syntax, integrating class-based structur
 	type_bound            = type [ type_contracts ]
 	type                  = "Self" | [ namespace ] meta_id [ type_arguments ]
 	type_arguments        = "[" type_bound { "," type_bound } "]"
-	type_contracts        = [ "extends" type ] [ "implements" type { "&" type } ]
+	type_contracts        = [ ("extends" | ":") type ] [ ("implements" | "&") type { "," type } ] 
 	type_member           = { annotation } ( member | enum )
 	member                = ( [ "meta" ] state ";" | [ visibility ] [ finality ] [ "meta" ] method )	
 	state                 = constant | field
@@ -178,12 +178,12 @@ The Jolk grammar defines the language's syntax, integrating class-based structur
 	char_literal          = "'" char "'"
 
 	modifier              = "#" (visibility_ops)? (finality_ops)?
-	visibility_ops        = "<" | "~" | ":" | ">"
+	visibility_ops        = "+" | "~" | ":" | "-"
 	finality_ops          = "?" | "!"
 
 The grammar synthesises class-based structural layout with message dispatch, positioning all entities as types. It enforces syntactic signatures by decoupling lexical primitives from structural layout rules and isolating atomic tokens from high-level abstractions like selectors (`#`), block markers (`{ }`) and generics (`[ ]`). All execution interactions are normalised as message sends, with mathematical and logical precedence operating as semantic rules within the execution engine to maintain algebraic expectations in a flat syntactic field.
 
-Symbolic anchors define access boundaries, and the grammar provides keyword aliases for visibility modification, aligning with object-oriented topologies (e.g., `#<` maps to `private`). Modifiers enforce compile-time invariants, while the synthesis of class-based declarations with message-passing semantics enables syntactic validation and static optimisation. A restricted vocabulary of structural anchors and reserved identifiers, such as `class` for type definitions and `self` for the active message receiver, unifies interaction.
+Symbolic anchors define access boundaries, and the grammar provides keyword aliases for visibility modification, aligning with object-oriented topologies (e.g., `#-` maps to `private`). Modifiers enforce compile-time invariants, while the synthesis of class-based declarations with message-passing semantics enables syntactic validation and static optimisation. A restricted vocabulary of structural anchors and reserved identifiers, such as `class` for type definitions and `self` for the active message receiver, unifies interaction.
 
 ### Keywords
 
@@ -300,7 +300,7 @@ A closure is a first-class block of code that captures the lexical environment i
 
 ### Meta-directives
 
-Meta-directives establish the context that governs the relationship between the source and the platform. *Expansion* via the `+` / `using` anchor incorporates external types into the local vocabulary by mapping a terminal identity to a fully qualified path. This is augmented by *Projection* through `&` / `using meta`, which projects platform facts—whether static constants or functional methods—and as local symbols. *Visibility* (e.g., `private`/ `#>`) and *Finality* (e.g., `final` / `#!`) are structural properties which mandate the state of access and identity.
+Meta-directives establish the context that governs the relationship between the source and the platform. *Expansion* via the `+` / `using` anchor incorporates external types into the local vocabulary by mapping a terminal identity to a fully qualified path. This is augmented by *Projection* through `&` / `using meta`, which projects platform facts—whether static constants or functional methods—and as local symbols. *Visibility* (e.g., `private`/ `#-`) and *Finality* (e.g., `final` / `#!`) are structural properties which mandate the state of access and identity.
 
 ### Architectural integrity
 
@@ -484,9 +484,9 @@ The Jolk core protocol establishes the object foundation, ensuring every instanc
 
 The Lexical Anchors designate the membership scope of an identifier, establishing the lexical fence that regulates message reception and the valid reach of the identity. These symbols function as structural coordinates, maintaining semantic parity with their Java counterparts; for convenience Jolk permits the use of keywords as aliases for the Lexical Anchors.
 
-Visibility :`#<` (`public`), `#~` (`package`), `#:` (`protected`), `#>` (`private`)  
+Visibility :`#+` (`public`), `#~` (`package`), `#:` (`protected`), `#-` (`private`)  
 Structural finality: `#?` (`abstract`) , `#!` (`final`)  
-Or combinations like: `#~?` (`package abstract`) and `#<!` (`public final`)
+Or combinations like: `#~?` (`package abstract`) and `#+!` (`public final`)
 
 By defaulting to public for types and methods, the language encourages open message passing, requiring explicit intent only when a boundary must be enforced. This convention increases structural density as the majority of members require no prefix. The package alias ensures lexical resemblance for developers accustomed to Java, providing an explicit token for modular restriction. 
 
@@ -582,7 +582,7 @@ Class-level constants are meta objects within the `MetaClass`, defined by `meta 
 	
 	    // symbolic directive for
 		// public meta constant Double PI = 3.141592653589793;
-	    #< meta constant Double PI = 3.141592653589793;
+	    #+ meta constant Double PI = 3.141592653589793;
 	
 	    // ...  
 	}
@@ -1264,9 +1264,9 @@ The domain types are a set of data objects and validation classes implementing a
 Demonstrated language concepts: creation methods, message chaining, closure, DI, meta projection, expression evaluation
 
 	//  
-	class ContactFormValidation extends ValidationSuite[ContactForm] {
+	class ContactFormValidation : ValidationSuite[ContactForm] {
 
-		#< meta constant Interrupt INTERRUPT = Interrupt #new;
+		#+ meta constant Interrupt INTERRUPT = Interrupt #new;
 
 		// singleton in DI configuration  
 		meta lazy ContactFormValidation new() {  
@@ -1281,7 +1281,7 @@ Demonstrated language concepts: creation methods, message chaining, closure, DI,
 	//
 	& demo.validation.rules.ContactFormValidation.INTERRUPT;
 
-	#! class InssConstraint extends Constraint[Person] {
+	#! class InssConstraint : Constraint[Person] {
 
 		// singleton in DI configuration
 		meta lazy InssConstraint new() {  
@@ -1296,7 +1296,7 @@ Demonstrated language concepts: creation methods, message chaining, closure, DI,
 			^ #isValid(person #ssn)  
 		}
 
-		#> Boolean isValid(Long ssn) {  
+		#- Boolean isValid(Long ssn) {  
 			^ (inss / 97) != (ssn % 97)  
 		}
 
@@ -1472,7 +1472,7 @@ Projection in Jolk offers architectural clarity that surpasses the obscurity of 
 
 The discovery and execution model of the Jolk unit test framework relies on the Jolk metaobject protocol and is integrated into the JUnit Platform via a custom test engine implementation. This incubator implementation serves as the reference architecture for message-driven test discovery, registration, execution, and lifecycle management within JVM test runners.
 
-Inspired by Alan Kay’s “The big idea is messaging” and Kent Beck’s `SUnit` [16], the architecture of JolkUnit unifies structural exploration with message-oriented execution. The test engine dispatches messages to a `MetaClass` to resolve test definitions. Test configurations, parameter models, and lifecycles are implemented trough a metaobject protocol, establishing the framework as a participant within the messaging model.
+Inspired by Alan Kay’s “The big idea is messaging” [0] and Kent Beck’s `SUnit` [16], the architecture of JolkUnit unifies structural exploration with message-oriented execution. The test engine dispatches messages to a `MetaClass` to resolve test definitions. Test configurations, parameter models, and lifecycles are implemented trough a metaobject protocol, establishing the framework as a participant within the messaging model.
 
 The unit testing framework is synthesised as a direct manifestation of the language's message-dispatch mechanics and embodies this principle by leveraging Jolk's meta-level capabilities for test discovery and configuration. When a test method evaluates, it naturally updates an execution context. This framework handles verification constraints entirely through messaging and metaobject protocols. By utilizing a stateless protocol with default method implementations, JolkUnit serves as a flexible trait interface, bypassing single-inheritance limitations without resorting to external metadata markers.
 
@@ -1761,6 +1761,7 @@ To keep meta-level dispatch efficient, the Tolk Engine applies the `@Intrinsic` 
 ---
 
 # References
+[0]. Kay, Alan (1998).  Re: [squeak-dev] "Toward a better programming". Message to the Squeak mailing list. ([lists.squeakfoundation.org/pipermail/squeak-dev/1998-October/017019.html])(https//lists.squeakfoundation.org/pipermail/squeak-dev/1998-October/017019.html)).
 
 [1]: Kay, Alan (1996). The early history of Smalltalk | History of programming languages Pages 511 - 598. ACM. ([ISBN:0201895021](https://dl.acm.org/doi/epdf/10.1145/234286.1057828))
 

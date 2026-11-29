@@ -87,7 +87,7 @@ class ContactFormValidationTest extends TestCase {
         #assertTrue(context #hasIssue && context #issues #size == 2)
     }
 
-    #> ExecutionContext validate(ContactForm form) {
+    ExecutionContext validate(ContactForm form) {
         ExecutionContext context = ExecutionContext #new;
         ContactFormValidation #setup #validate(form, context);
         ^context

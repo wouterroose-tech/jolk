@@ -14,6 +14,7 @@ import com.oracle.truffle.api.frame.FrameDescriptor;
 import com.oracle.truffle.api.frame.FrameSlotKind;
 import com.oracle.truffle.api.strings.TruffleString;
 import tolk.grammar.jolkBaseVisitor;
+import tolk.grammar.jolkLexer;
 import tolk.language.JolkContext;
 import tolk.language.JolkLanguage;
 import tolk.language.JolkSemanticException;
@@ -54,6 +55,7 @@ import tolk.runtime.JolkVisibility;
 import tolk.runtime.JolkTypeCategory;
 import tolk.runtime.JolkNothing;
 
+
 /// # JolkVisitor
 ///
 /// Visitor that traverses the ANTLR4 parse tree and produces the Truffle AST.
@@ -80,7 +82,10 @@ import tolk.runtime.JolkNothing;
 /// this means that what appears to be a field access or a keyword-based branch
 /// is always a `JolkMessageSendNode`.
 public class JolkVisitor extends jolkBaseVisitor<JolkNode> {
-
+    
+    private static final String SELF = "self";
+    private static final String SUPER = "super";
+    private static final String SELF_TYPE = "Self";
     private final JolkLanguage language;
     private final Stack<List<String>> scopes = new Stack<>();
     private final Stack<Integer> parameterThresholds = new Stack<>();
@@ -216,107 +221,109 @@ public class JolkVisitor extends jolkBaseVisitor<JolkNode> {
         // To robustly get the class name, we access the 'meta_id' from the parse tree,
         // which aligns with the grammar (`meta_id`, not `MetaId`). This prevents a
         // NullPointerException if the parse tree structure is not what's expected.
-        if (ctx.type_bound() != null && ctx.type_bound().type() != null) {
-            ModifierInfo modInfo = resolveModifiers(ctx.modifiers());
-            JolkFinality finality = modInfo.finality;
-            JolkVisibility visibility = modInfo.visibility;
+        if (ctx.type_bound() == null || ctx.type_bound().type() == null) {
+            return new JolkEmptyNode();
+        }
 
-            jolkParser.TypeContext typeContext = ctx.type_bound().type();
-            // Robust Name Resolution: Resolve the base identifier (stripping generics).
-            // We check for namespace presence via text inspection to avoid dependency on 
-            // potentially undefined child-rule methods in the generated parser.
-            String shortName = (typeContext.MetaId() != null && !typeContext.getText().contains(".")) 
-                ? typeContext.MetaId().getText().intern() 
-                : typeContext.getText().split("<")[0].trim().intern();
+        ModifierInfo modInfo = resolveModifiers(ctx.modifiers());
+        JolkFinality finality = modInfo.finality;
+        JolkVisibility visibility = modInfo.visibility;
 
-            if (shortName != null && !"Self".equals(shortName)) {
-                // Prepend package for global registration to support cross-unit resolution
-                String fullName = (currentPackage.isEmpty() || shortName.contains(".")) ? shortName : currentPackage + "." + shortName;
+        jolkParser.TypeContext typeContext = ctx.type_bound().type();
+        // Robust Name Resolution: Resolve the base identifier (stripping generics).
+        // We check for namespace presence via text inspection to avoid dependency on 
+        // potentially undefined child-rule methods in the generated parser.
+        String shortName = (typeContext.MetaId() != null && !typeContext.getText().contains(".")) 
+            ? typeContext.MetaId().getText().intern() 
+            : typeContext.getText().split("<")[0].trim().intern();
 
-                // Track the current class for 'Self' and short-name resolution
-                String oldClassName = this.currentClassName;
-                this.currentClassName = fullName;
-                String oldShortName = this.currentShortName;
-                this.currentShortName = shortName;
+        if (shortName == null || SELF_TYPE.equals(shortName)) {
+            return new JolkEmptyNode();
+        }
+        // Prepend package for global registration to support cross-unit resolution
+        String fullName = (currentPackage.isEmpty() || shortName.contains(".")) ? shortName : currentPackage + "." + shortName;
 
-                JolkTypeCategory typeCategory = resolveTypeCategory(ctx.type_category());
+        // Track the current class for 'Self' and short-name resolution
+        String oldClassName = this.currentClassName;
+        this.currentClassName = fullName;
+        String oldShortName = this.currentShortName;
+        this.currentShortName = shortName;
 
-                Map<String, List<JolkMethodNode>> instanceMethods = new LinkedHashMap<>(); // Instance methods
-                Map<String, JolkFieldNode> instanceFields = new LinkedHashMap<>(); // Instance fields
-                Map<String, List<JolkNode>> metaMembers = new LinkedHashMap<>(); // Can contain JolkFieldNode or JolkMethodNode
-                List<String> enumConstants = new ArrayList<>(); // Enum constant names for ENUM types
-                Map<String, JolkVisibility> getterOverrides = new HashMap<>();
-                Map<String, JolkVisibility> setterOverrides = new HashMap<>();
+        JolkTypeCategory typeCategory = resolveTypeCategory(ctx.type_category());
 
-                for (var mbr : ctx.type_mbr()) {
-                    if (mbr.member() != null) {
-                        var memberCtx = mbr.member();
-                        boolean isMeta = memberCtx.META() != null;
-                        boolean oldMetaScope = this.isInMetaScope;
-                        this.isInMetaScope = isMeta;
-                        try {
-                            // Determine visibility: synthesized accessors for state default to 
-                            // public (Pareto principle). For methods, resolve from modifiers.
-                            JolkVisibility memberVisibility = resolveModifiers(memberCtx.modifiers()).visibility;
+        Map<String, List<JolkMethodNode>> instanceMethods = new LinkedHashMap<>(); // Instance methods
+        Map<String, JolkFieldNode> instanceFields = new LinkedHashMap<>(); // Instance fields
+        Map<String, List<JolkNode>> metaMembers = new LinkedHashMap<>(); // Can contain JolkFieldNode or JolkMethodNode
+        List<String> enumConstants = new ArrayList<>(); // Enum constant names for ENUM types
+        Map<String, JolkVisibility> getterOverrides = new HashMap<>();
+        Map<String, JolkVisibility> setterOverrides = new HashMap<>();
 
-                            JolkNode node = visit(memberCtx);
-                            
-                            if (node instanceof JolkFieldNode fieldNode) {
-                                // Synthesized accessors will inherit the default public visibility
-                                if (isMeta) {
-                                metaMembers.computeIfAbsent(fieldNode.getName(), k -> new ArrayList<>()).add(fieldNode);
-                                } else {
-                                    // Instance fields
-                                    instanceFields.put(fieldNode.getName(), fieldNode);
-                                }
-                            } else if (node instanceof JolkMethodNode methodNode) {
-                                methodNode.setVisibility(memberVisibility);
-                                
-                                // Semicolon Override: private Long x(); changes visibility of synthesized accessor
-                                if (methodNode.isSignatureOnly()) {
-                                    int arity = methodNode.getParameters().length;
-                                    if (arity == 0) getterOverrides.put(methodNode.getName(), memberVisibility);
-                                    else if (arity == 1) setterOverrides.put(methodNode.getName(), memberVisibility);
-                                    // Do not register the node itself as a method
-                                    continue;
-                                }
+        for (var mbr : ctx.type_mbr()) {
+            if (mbr.member() != null) {
+                var memberCtx = mbr.member();
+                boolean isMeta = memberCtx.META() != null;
+                boolean oldMetaScope = this.isInMetaScope;
+                this.isInMetaScope = isMeta;
+                try {
+                    // Determine visibility: synthesized accessors for state default to 
+                    // public (Pareto principle). For methods, resolve from modifiers.
+                    JolkVisibility memberVisibility = resolveModifiers(memberCtx.modifiers()).visibility;
 
-                                if (isMeta) {
-                                    metaMembers.computeIfAbsent(methodNode.getName(), k -> new ArrayList<>()).add(methodNode);
-                                } else {
-                                    // Instance methods
-                                    instanceMethods.computeIfAbsent(methodNode.getName(), k -> new ArrayList<>()).add(methodNode);
-                                }
-                            }
-                        } finally {
-                            this.isInMetaScope = oldMetaScope;
+                    JolkNode node = visit(memberCtx);
+                    
+                    if (node instanceof JolkFieldNode fieldNode) {
+                        // Synthesized accessors will inherit the default public visibility
+                        if (isMeta) {
+                        metaMembers.computeIfAbsent(fieldNode.getName(), k -> new ArrayList<>()).add(fieldNode);
+                        } else {
+                            // Instance fields
+                            instanceFields.put(fieldNode.getName(), fieldNode);
                         }
-                    } else if (mbr.enum_constant() != null && typeCategory == JolkTypeCategory.ENUM) {
-                        // Handle enum constants
-                        String constantName = mbr.enum_constant().MetaId().getText().intern();
-                        enumConstants.add(constantName);
-                    }
-                }
+                    } else if (node instanceof JolkMethodNode methodNode) {
+                        methodNode.setVisibility(memberVisibility);
+                        
+                        // Semicolon Override: private Long x(); changes visibility of synthesized accessor
+                        if (methodNode.isSignatureOnly()) {
+                            int arity = methodNode.getParameters().length;
+                            if (arity == 0) getterOverrides.put(methodNode.getName(), memberVisibility);
+                            else if (arity == 1) setterOverrides.put(methodNode.getName(), memberVisibility);
+                            // Do not register the node itself as a method
+                            continue;
+                        }
 
-                String superclassName = null;
-                if (ctx.type_bound().type_contracts() != null) {
-                    jolkParser.Type_contractsContext contracts = ctx.type_bound().type_contracts();
-                    if (contracts.EXTENDS() != null) {
-                        jolkParser.TypeContext superTypeCtx = contracts.type(0);
-                        // Robust Name Resolution: Extract base identifier (erasing generics).
-                        superclassName = (superTypeCtx.MetaId() != null && !superTypeCtx.getText().contains(".")) 
-                            ? superTypeCtx.MetaId().getText().intern() 
-                            : superTypeCtx.getText().split("<")[0].trim().intern();
+                        if (isMeta) {
+                            metaMembers.computeIfAbsent(methodNode.getName(), k -> new ArrayList<>()).add(methodNode);
+                        } else {
+                            // Instance methods
+                            instanceMethods.computeIfAbsent(methodNode.getName(), k -> new ArrayList<>()).add(methodNode);
+                        }
                     }
+                } finally {
+                    this.isInMetaScope = oldMetaScope;
                 }
-
-                this.currentClassName = oldClassName;
-                this.currentShortName = oldShortName;
-                // Support for single inheritance via 'extends'.
-                return new JolkClassDefinitionNode(fullName, superclassName, finality, visibility, typeCategory, instanceMethods, instanceFields, metaMembers, enumConstants, getterOverrides, setterOverrides);
+            } else if (mbr.enum_constant() != null && typeCategory == JolkTypeCategory.ENUM) {
+                // Handle enum constants
+                String constantName = mbr.enum_constant().MetaId().getText().intern();
+                enumConstants.add(constantName);
             }
         }
-        return new JolkEmptyNode();
+
+        String superclassName = null;
+        if (ctx.type_bound().type_contracts() != null) {
+            jolkParser.Type_contractsContext contracts = ctx.type_bound().type_contracts();
+            if (contracts.type_inheritance() != null) {
+                jolkParser.TypeContext superTypeCtx = contracts.type_inheritance().type();
+                // Robust Name Resolution: Extract base identifier (erasing generics).
+                superclassName = (superTypeCtx.MetaId() != null && !superTypeCtx.getText().contains(".")) 
+                    ? superTypeCtx.MetaId().getText().intern() 
+                    : superTypeCtx.getText().split("<")[0].trim().intern();
+            }
+        }
+
+        this.currentClassName = oldClassName;
+        this.currentShortName = oldShortName;
+        // Support for single inheritance via 'extends'.
+        return new JolkClassDefinitionNode(fullName, superclassName, finality, visibility, typeCategory, instanceMethods, instanceFields, metaMembers, enumConstants, getterOverrides, setterOverrides);
     }
 
     /// Helper to resolve a type name from a TypeContext, stripping generics and handling short names.
@@ -643,7 +650,7 @@ public class JolkVisitor extends jolkBaseVisitor<JolkNode> {
         // implicit return of 'self', sustaining a "fluent by default" 
         // architecture without the need for an explicit caret (^).
         String returnType = ctx.type() != null ? ctx.type().getText() : null;
-        boolean isCommand = returnType == null || "Self".equals(returnType) || returnType.equals(currentClassName) || returnType.equals(currentShortName);
+        boolean isCommand = returnType == null || SELF_TYPE.equals(returnType) || returnType.equals(currentClassName) || returnType.equals(currentShortName);
 
         String[] params = new String[0];
         String[] paramTypes = new String[0];
@@ -653,7 +660,7 @@ public class JolkVisitor extends jolkBaseVisitor<JolkNode> {
             params = spec.names;
             paramTypes = spec.types;
             for (String p : params) {
-                if ("self".equals(p) || "Self".equals(p) || "super".equals(p))
+                if (SELF.equals(p) || SELF_TYPE.equals(p) || SUPER.equals(p))
                     throw new JolkSemanticException("Reserved identifier '" + p + "' cannot be used as a parameter name.", ctx.getStart().getLine());
             }
             isVariadic = spec.isVariadic;
@@ -661,7 +668,7 @@ public class JolkVisitor extends jolkBaseVisitor<JolkNode> {
 
         // Establish the method scope: 'self' is always at index 0.
         List<String> methodScope = new ArrayList<>();
-        methodScope.add("self");  // Index 0: Receiver (aligned with Host Interop)
+        methodScope.add(SELF);  // Index 0: Receiver (aligned with Host Interop)
         methodScope.addAll(Arrays.asList(params));
         
         // Store the number of parameters (including 'self') for this scope.
@@ -1000,14 +1007,13 @@ public class JolkVisitor extends jolkBaseVisitor<JolkNode> {
 
     @Override
     public JolkNode visitReserved(jolkParser.ReservedContext ctx) {
-        String text = ctx.getText();
-        return switch (text) {
-            case "null" -> new JolkLiteralNode(JolkNothing.INSTANCE);
-            case "self" -> visitReservedSelf();
-            case "super" -> new JolkSuperNode();
-            case "Self" -> new JolkReadTypeNode(language, currentClassName, currentPackage, null);
-            case "true" -> new JolkLiteralNode(true);
-            case "false" -> new JolkLiteralNode(false);
+        return switch (ctx.getStart().getType()) {
+            case jolkLexer.NULL -> new JolkLiteralNode(JolkNothing.INSTANCE);
+            case jolkLexer.SELF_INSTANCE -> visitReservedSelf();
+            case jolkLexer.SUPER -> new JolkSuperNode();
+            case jolkLexer.SELF_TYPE -> new JolkReadTypeNode(language, currentClassName, currentPackage, null);
+            case jolkLexer.TRUE -> new JolkLiteralNode(true);
+            case jolkLexer.FALSE -> new JolkLiteralNode(false);
             default -> new JolkEmptyNode();
         };
     }
@@ -1068,7 +1074,7 @@ public class JolkVisitor extends jolkBaseVisitor<JolkNode> {
             ? ctx.MetaId().getText().intern() 
             : ctx.getText().split("<")[0].trim().intern();
 
-        if ("Self".equals(name)) {
+        if (SELF_TYPE.equals(name)) {
             return new JolkReadTypeNode(language, currentClassName, currentPackage, null);
         }
         return createIdentifierNode(name, ctx.getStart().getLine());
@@ -1393,7 +1399,10 @@ public class JolkVisitor extends jolkBaseVisitor<JolkNode> {
      * (Home context) over the dynamic receiver.
      */
     private JolkNode visitReservedSelf() {
-        JolkNode selfNode = lookupIdentifier("self");
+        return visitReservedSelf(lookupIdentifier(SELF));
+    }
+    
+    private JolkNode visitReservedSelf(JolkNode selfNode) {
         return selfNode != null ? selfNode : new JolkSelfNode();
     }
 }

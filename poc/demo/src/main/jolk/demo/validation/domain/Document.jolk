@@ -6,7 +6,6 @@
 /// @author Wouter Roose
 
 record Document {
-
     String name;
     String type;
     String description;

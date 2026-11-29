@@ -12,7 +12,7 @@
 ///
 /// @author Wouter Roose
 
-abstract class Constraint[T] extends Validation[T] {
+abstract class Constraint[T] : Validation[T] {
 
     @Override
     /// Executes the constraint logic. 

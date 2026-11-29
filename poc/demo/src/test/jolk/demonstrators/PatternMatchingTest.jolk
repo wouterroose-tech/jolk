@@ -23,7 +23,7 @@
 ///
 /// @author Wouter Roose
 ///
-final class PatternMatchingTest extends TestCase {
+final class PatternMatchingTest : TestCase {
 
     PatternMatchingDemonstrator demonstrator = PatternMatchingDemonstrator #new;
 

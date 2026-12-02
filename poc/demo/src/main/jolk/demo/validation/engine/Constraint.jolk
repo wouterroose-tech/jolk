@@ -5,10 +5,9 @@
 /// This abstract base class defines a Declarative Validation Constraint that implements a boolean check.
 /// It enforces the logic: "if the constraint is violated, an issue is raised."
 ///
-/// Subclasses **MUST** implement the abstract predicate [#isViolation(T)], which returns `true` to signify
-/// a violation when the condition is not met. Constraints can be further customised by supplying an optional
-/// [Scope] via the constructor to restrict applicability or by overriding [#interrupt()] to halt
-/// validation execution at the indicated level.
+/// Subclasses **MUST** implement the abstract predicate [#isValid(T)], which returns `true` when the condition
+/// is met. Constraints can be further customised by supplying an optional [Scope] via the constructor to
+/// restrict applicability or by overriding [#interrupt()] to halt validation execution at the indicated level.
 ///
 /// @author Wouter Roose
 
@@ -25,7 +24,7 @@ abstract class Constraint[T] : Validation[T] {
         #interrupt #ifPresent { i -> i #throw }
     }
 
-    /// Returns true when the constraint is violated for the given subject.
+    /// Returns true when the constraint is valid for the given subject.
     protected abstract Boolean isValid(T subject);
 
     /// Creates the issue to add when the constraint fails for the given subject.

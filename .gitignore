@@ -30,7 +30,8 @@ replay_pid*
 */*/target/
 
 #local
-.kilocode/
+.kiloignore
+.kilo/
 .assistant/
 .continue/
 .github/

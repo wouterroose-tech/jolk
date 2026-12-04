@@ -273,7 +273,7 @@ public class JolkClosureTest extends JolcTestBase {
         String source = """
             class TimesTest {
                 Long test() {
-                    Int i = 0;
+                    i = 0;
                     { i < 42 } #while { i = i + 1 };
                     ^ i
                 }

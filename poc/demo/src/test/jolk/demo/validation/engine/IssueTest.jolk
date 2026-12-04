@@ -10,7 +10,7 @@ class IssueTest extends TestCase {
     
     /// Verifies that `getIssue` returns a valid issue template.
     testGetIssue() {
-        Issue issue = Issue #new(null, "ZIP_INVALID", Level #ERROR);
+        issue = Issue #new(null, "ZIP_INVALID", Level #ERROR);
         #assertTrue(issue #message == "ZIP_INVALID" && issue #level #isError)
     }
 

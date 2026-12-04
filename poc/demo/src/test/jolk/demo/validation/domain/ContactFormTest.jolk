@@ -13,8 +13,8 @@ class ContactFormTest extends TestCase {
     }
 
     testNewCompleted() {
-        Person person = #getPerson;
-        Document document = #getDocument("Test document");
+        person = #getPerson;
+        document = #getDocument("Test document");
         ContactForm #new
             #id(1)
             #person(person)
@@ -35,7 +35,7 @@ class ContactFormTest extends TestCase {
     // Form should be identical to itself.
     testEquality1() {
         
-        ContactForm form = ContactForm #new
+        form = ContactForm #new
             #id(1)
             #person(#getPerson)
             #email("john.doe@example.com")
@@ -47,7 +47,7 @@ class ContactFormTest extends TestCase {
     // Distinct forms should not be identical.
     testEquality2() {
         
-        ContactForm formA = ContactForm #new
+        formA = ContactForm #new
             #id(1)
             #person(#getPerson)
             #email("john.doe@example.com")
@@ -65,7 +65,7 @@ class ContactFormTest extends TestCase {
     // Form should be equivalent to itself.
     testEquivalence1() {
         
-        ContactForm form = ContactForm #new
+        form = ContactForm #new
             #id(1)
             #person(#getPerson)
             #email("john.doe@example.com")
@@ -77,13 +77,13 @@ class ContactFormTest extends TestCase {
     // Forms with equivalent persons and matching data should be equivalent.
     testEquivalence2() {
         
-        ContactForm formA = ContactForm #new
+        formA = ContactForm #new
             #id(1)
             #person(#getPerson)
             #email("john.doe@example.com")
             #zipCode(12345)
             #description("Test description");
-        ContactForm formB = ContactForm #new
+        formB = ContactForm #new
             #id(1)
             #person(#getPerson)
             #email("john.doe@example.com")
@@ -95,13 +95,13 @@ class ContactFormTest extends TestCase {
     // Forms with different data should not be equivalent.
     testEquivalence3() {
 
-        ContactForm formA = ContactForm #new
+        formA = ContactForm #new
             #id(1)
             #person(#getPerson)
             #email("john.doe@example.com")
             #zipCode(12345)
             #description("Test description A");
-        ContactForm formB = ContactForm #new
+        formB = ContactForm #new
             #id(2)
             #person(#getPerson)
             #email("john.doe@example.com")

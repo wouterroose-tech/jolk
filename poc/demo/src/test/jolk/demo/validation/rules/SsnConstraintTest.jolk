@@ -22,10 +22,10 @@ class SsnConstraintTest extends TestCase {
 
     /// Verifies that the `#accept` protocol generates an issue and interrupts for invalid data.
     test_accept_failure() {
-        ExecutionContext context = ExecutionContext #new;
-        Person person = Person #new #ssn(800101099);
+        context = ExecutionContext #new;
+        person = Person #new #ssn(800101099);
         
-        Boolean interrupted = false;
+        interrupted = false;
         { SsnConstraint #new #accept(person, context) }
             #catch { Interrupt e -> interrupted = true };
         
@@ -34,27 +34,27 @@ class SsnConstraintTest extends TestCase {
 
     /// Verifies `satisfiesPreCondition` when an ssn is present (not 0).
     test_satisfiesPreCondition_success() {
-        ExecutionContext context = ExecutionContext #new;
-        Person person = Person #new #ssn(800101035);
+        context = ExecutionContext #new;
+        person = Person #new #ssn(800101035);
         #assertTrue(SsnConstraint #new #satisfiesPreCondition(person, context))
     }
 
     /// Verifies `satisfiesPreCondition` when the ssn is 0.
     test_satisfiesPreCondition_failure() {
-        ExecutionContext context = ExecutionContext #new;
-        Person person = Person #new #ssn(0);
+        context = ExecutionContext #new;
+        person = Person #new #ssn(0);
         #assertFalse(SsnConstraint #new #satisfiesPreCondition(person, context))
     }
 
     /// Verifies the protected `isValid` predicate for valid data.
     test_isValid_success() {
-        Person person = Person #new #ssn(800101035);
+        person = Person #new #ssn(800101035);
         #assertTrue(SsnConstraint #new #isValid(person))
     }
 
     /// Verifies the protected `isValid` predicate for invalid data.
     test_isValid_failure() {
-        Person person = Person #new #ssn(800101099);
+        person = Person #new #ssn(800101099);
         #assertFalse(SsnConstraint #new #isValid(person))
     }
 
@@ -66,10 +66,10 @@ class SsnConstraintTest extends TestCase {
 
     /// Verifies that `getIssue` returns the correct issue identity.
     test_getIssue() {
-        ExecutionContext context = ExecutionContext #new;
-        Person person = Person #new #ssn(800101035);
+        context = ExecutionContext #new;
+        person = Person #new #ssn(800101035);
 
-        Issue issue = SsnConstraint #new #getIssue(person, context);
+        issue = SsnConstraint #new #getIssue(person, context);
         #assertTrue(issue #isPresent 
             && issue #message == "SSN_INVALID" 
             && issue #level #isError)

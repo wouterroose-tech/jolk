@@ -13,34 +13,34 @@ class ZipConstraintTest extends TestCase {
 
     /// Verifies that the #accept protocol succeeds for a valid Malines zip code.
     test_accept_success() {
-        ExecutionContext context = ExecutionContext #new;
+        context = ExecutionContext #new;
         // Create a ContactForm with a valid Malines zip code
-        ContactForm form = ContactForm #new #zipCode(2800);
-        ZipConstraint #new #accept(form, context);
+        form = ContactForm #new #zipCode(2800);
+        #new #accept(form, context);
         #assertFalse(context #hasIssue)
     }
 
     /// Verifies that the #accept protocol generates an issue and interrupts for invalid data.
     test_accept_failure() {
         //#disabled;
-        ExecutionContext context = ExecutionContext #new;
+        context = ExecutionContext #new;
         // Create a ContactForm with an invalid zip code
-        ContactForm form = ContactForm #new #zipCode(9999);
-        ZipConstraint #new #accept(form, context);
+        form = ContactForm #new #zipCode(9999);
+        #new #accept(form, context);
         #assertTrue(context #hasIssue)
     }
 
     /// Verifies satisfiesPreCondition when a zip code is present.
     test_satisfiesPreCondition_success() {
-        ExecutionContext context = ExecutionContext #new;
-        ContactForm form = ContactForm #new #zipCode(2800);
+        context = ExecutionContext #new;
+        form = ContactForm #new #zipCode(2800);
         #assertTrue(ZipConstraint #new #satisfiesPreCondition(form, context))
     }
 
     /// Verifies satisfiesPreCondition when the zip code is absent.
     test_satisfiesPreCondition_failure() {
-        ExecutionContext context = ExecutionContext #new;
-        ContactForm form = ContactForm #new; // zipCode defaults to 0
+        context = ExecutionContext #new;
+        form = ContactForm #new; // zipCode defaults to 0
         #assertFalse(ZipConstraint #new #satisfiesPreCondition(form, context))
     }
 
@@ -56,20 +56,20 @@ class ZipConstraintTest extends TestCase {
 
     /// Verifies the protected isValid predicate for valid data.
     test_isValid_success() {
-        ContactForm form = ContactForm #new #zipCode(2800);
+        form = ContactForm #new #zipCode(2800);
         #assertTrue(ZipConstraint #new #isValid(form))
     }
 
     /// Verifies the protected isValid predicate for invalid data.
     test_isValid_failure() {
-        ContactForm form = ContactForm #new #zipCode(9999);
+        form = ContactForm #new #zipCode(9999);
         #assertFalse(ZipConstraint #new #isValid(form))
     }
 
     /// Verifies that `getIssue` returns a valid issue template.
     test_getIssue() {
-        ExecutionContext context = ExecutionContext #new;
-        ContactForm form = ContactForm #new #zipCode(2800);
+        context = ExecutionContext #new;
+        form = ContactForm #new #zipCode(2800);
 
         Issue issue = ZipConstraint #new #getIssue(form, context);
         #assertTrue(issue #isPresent && issue #message == "ZIP_INVALID" && issue #level #isError)

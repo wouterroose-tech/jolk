@@ -14,27 +14,31 @@
 class SubNodesTest extends TestCase {
 
     testSubNodes_success() {
-        nodes = SubNodes[ContactForm, Document] #new(DocumentValidation #new, ContactForm ##documents);
-        #assertIsPresent(nodes);
-        #assertIsPresent(nodes #validation);
-        #assertIsPresent(nodes #supplier);
+        node = #getNode();
+        #assertIsPresent(node);
+        #assertIsPresent(node #validation);
+        #assertIsPresent(node #supplier);
 
         context = ExecutionContext #new;
-        nodes #accept(#getForm("pdf"), context);
+        node #accept(#getForm("pfd"), context);
         #assertFalse(context #hasProblem)
     }
 
     testSubNodes_failure() {
-        nodes = SubNodes[ContactForm, Document] #new(DocumentValidation #new, ContactForm ##documents);
+        node = #getNode();
 
         context = ExecutionContext #new;
-        nodes #accept(#getForm("txt"), context);
+        node #accept(#getForm("txt"), context);
         #assertTrue(context #hasProblem)
     }
 
     ContactForm getForm(String type) {
         ^ ContactForm #new 
             #addDocument(Document #new("Document", type, "A document", #[1, 2, 3]))
+    }
+
+    SubNodes[ContactForm, Document] getNode() {
+        ^ SubNodes[ContactForm, Document] #new(DocumentValidation #new, ContactForm ##documents)
     }
 
 }

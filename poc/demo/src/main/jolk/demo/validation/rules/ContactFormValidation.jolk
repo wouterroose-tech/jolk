@@ -21,11 +21,11 @@ class ContactFormValidation extends Group[ContactForm] {
     meta ContactFormValidation setup() {
         ^ #new
             //#add basic constraint
-            #add(ZipPredicate #new)
+            #add(ZipValidation #new)
             //#add SubNode via method reference
-            #addSubNode(SsnPredicate #new, ContactForm ##person)
+            #addSubNode(SsnValidation #new, ContactForm ##person)
             // #add nodes via method reference
-            #addSubNodes(DocumentPredicate #new, ContactForm ##documents)
+            #addSubNodes(DocumentValidation #new, ContactForm ##documents)
     }
 
     // temporary fix for overloading

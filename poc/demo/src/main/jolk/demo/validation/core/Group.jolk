@@ -12,9 +12,9 @@ abstract class Group[T] extends Constraint[T] {
 
     stable ArrayList[Node[T]] nodes = #[];
 
-    /// Adds a predicate to this group.
-    final add(Predicate[T] constraint) {
-        #nodes #add(constraint)
+    /// Adds a node to this group.
+    final add(Node[T] node) {
+        #nodes #add(node)
     }
 
     /// Adds a subnode for hierarchical composition.

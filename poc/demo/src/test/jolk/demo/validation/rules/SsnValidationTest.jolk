@@ -3,12 +3,12 @@
 + demo.validation.domain.*;
 + jolk.test.api.TestCase;
 
-/// # SsnConstraintTest
+/// # SsnValidationTest
 ///
-/// Test suite for verifying the logic within {SsnConstraint}.
+/// Test suite for verifying the logic within {SsnValidation}.
 ///
 /// @author Wouter Roose
-class SsnConstraintTest extends TestCase {
+class SsnValidationTest extends TestCase {
 
     /// Verifies that the `#accept` protocol succeeds for a valid `Person` ssn.
     test_accept_success() {
@@ -16,68 +16,68 @@ class SsnConstraintTest extends TestCase {
         context = ExecutionContext #new;
         person = Person #new #ssn(800101035);
         // test 
-        SsnConstraint #new #accept(person, context);
-        #assertFalse(context #hasIssue)
+        SsnValidation #new #accept(person, context);
+        #assertFalse(context #hasProblem)
     }
 
-    /// Verifies that the `#accept` protocol generates an issue and interrupts for invalid data.
+    /// Verifies that the `#accept` protocol generates an problem and interrupts for invalid data.
     test_accept_failure() {
         context = ExecutionContext #new;
         person = Person #new #ssn(800101099);
         
         interrupted = false;
-        { SsnConstraint #new #accept(person, context) }
+        { SsnValidation #new #accept(person, context) }
             #catch { Interrupt e -> interrupted = true };
         
-        #assertTrue(interrupted && context #hasIssue)
+        #assertTrue(interrupted && context #hasProblem)
     }
 
     /// Verifies `satisfiesPreCondition` when an ssn is present (not 0).
     test_satisfiesPreCondition_success() {
         context = ExecutionContext #new;
         person = Person #new #ssn(800101035);
-        #assertTrue(SsnConstraint #new #satisfiesPreCondition(person, context))
+        #assertTrue(SsnValidation #new #satisfiesPreCondition(person, context))
     }
 
     /// Verifies `satisfiesPreCondition` when the ssn is 0.
     test_satisfiesPreCondition_failure() {
         context = ExecutionContext #new;
         person = Person #new #ssn(0);
-        #assertFalse(SsnConstraint #new #satisfiesPreCondition(person, context))
+        #assertFalse(SsnValidation #new #satisfiesPreCondition(person, context))
     }
 
     /// Verifies the protected `isValid` predicate for valid data.
     test_isValid_success() {
         person = Person #new #ssn(800101035);
-        #assertTrue(SsnConstraint #new #isValid(person))
+        #assertTrue(SsnValidation #new #isValid(person))
     }
 
     /// Verifies the protected `isValid` predicate for invalid data.
     test_isValid_failure() {
         person = Person #new #ssn(800101099);
-        #assertFalse(SsnConstraint #new #isValid(person))
+        #assertFalse(SsnValidation #new #isValid(person))
     }
 
     /// Verifies the internal logic of the SSN calculation.
     test_isValid_logic() {
         // 800101035: (8001010 % 97) is 62. 97 - 62 is 35.
-        #assertTrue(SsnConstraint #new #isValid(800101035))
+        #assertTrue(SsnValidation #new #isValid(800101035))
     }
 
-    /// Verifies that `getIssue` returns the correct issue identity.
-    test_getIssue() {
+    /// Verifies that `problem` returns the correct problem identity.
+    test_problem() {
         context = ExecutionContext #new;
         person = Person #new #ssn(800101035);
 
-        issue = SsnConstraint #new #getIssue(person, context);
-        #assertTrue(issue #isPresent 
-            && issue #message == "SSN_INVALID" 
-            && issue #level #isError)
+        problem = SsnValidation #new #problem(person, context);
+        #assertTrue(problem #isPresent 
+            && problem #message == "SSN_INVALID" 
+            && problem #severity #isError)
     }
 
     /// Verifies that the `interrupt` signal is correctly resolved via lens projection.
     test_interrupt() {
-        Interrupt signal = SsnConstraint #new #interrupt;
+        Interrupt signal = SsnValidation #new #interrupt;
         #assertTrue(signal #isPresent && signal == ContactFormValidation #FORM_INTERRUPT)
     }
 }

@@ -1,0 +1,17 @@
+~ demo.validation.core;
+
++ jolk.test.api.TestCase;
+
+/// # ProblemTest
+///
+/// @author Wouter Roose
+///
+class ProblemTest extends TestCase {
+    
+    /// Verifies that `problem` returns a valid problem template.
+    testGetProblem() {
+        problem = Problem #new(null, "ZIP_INVALID", Severity #ERROR);
+        #assertTrue(problem #message == "ZIP_INVALID" && problem #severity #isError)
+    }
+
+}

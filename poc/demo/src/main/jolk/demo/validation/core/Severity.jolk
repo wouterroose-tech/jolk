@@ -1,0 +1,15 @@
+~ demo.validation.core;
+
+/// # Severity
+///
+/// @author Wouter Roose
+
+enum Severity {
+
+    ERROR; WARNING; INFO; DEBUG;
+
+    Boolean isError() { ^ self == ERROR }
+    Boolean isWarning() { ^ self == WARNING }
+    Boolean isInfo() { ^ self == INFO }
+
+}

@@ -17,7 +17,7 @@ public class DemoTestFactory extends jolk.test.TestFactory {
         discoverJolkTests("src/main/jolk/examples");
         discoverJolkTests("src/main/jolk/demonstrators");
 
-        // issue with SsnConstraintTest test_accept_failure => class not loaded ???
+        // problem with SsnValidationTest test_accept_failure => class not loaded ???
         discoverJolkTests("src/main/jolk/demo");
         // load jolk test classes
         return discoverJolkTests("src/test/jolk");

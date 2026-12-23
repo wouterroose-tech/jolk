@@ -71,11 +71,11 @@ public class JolkMetaClassTest extends JolcTestBase {
         context.enter();
         try {
             JolkMetaClass parent = new JolkMetaClass("Parent", null, JolkFinality.OPEN, JolkVisibility.PUBLIC, JolkTypeCategory.CLASS, Collections.emptyMap(), Collections.emptyMap());
-            JolkMetaClass child = new JolkMetaClass("Child", parent, JolkFinality.OPEN, JolkVisibility.PUBLIC, JolkTypeCategory.CLASS, Collections.emptyMap(), Collections.emptyMap());
+            JolkMetaClass subNode = new JolkMetaClass("Child", parent, JolkFinality.OPEN, JolkVisibility.PUBLIC, JolkTypeCategory.CLASS, Collections.emptyMap(), Collections.emptyMap());
             
-            JolkObject instance = new JolkObject(child);
+            JolkObject instance = new JolkObject(subNode);
 
-            assertTrue(child.isMetaInstance(instance), "Instance should match its class");
+            assertTrue(subNode.isMetaInstance(instance), "Instance should match its class");
             assertTrue(parent.isMetaInstance(instance), "Instance should match its superclass");
             assertFalse(metaClass.isMetaInstance(instance), "Instance should not match unrelated class");
             assertFalse(metaClass.isMetaInstance("string"), "String should not be a meta instance");
@@ -193,9 +193,9 @@ public class JolkMetaClassTest extends JolcTestBase {
         context.enter();
         try {
             JolkMetaClass parent = new JolkMetaClass("Parent", null, JolkFinality.OPEN, JolkVisibility.PUBLIC, JolkTypeCategory.CLASS, Collections.emptyMap(), Collections.emptyMap());
-            JolkMetaClass child = new JolkMetaClass("Child", parent, JolkFinality.OPEN, JolkVisibility.PUBLIC, JolkTypeCategory.CLASS, Collections.emptyMap(), Collections.emptyMap());
+            JolkMetaClass subNode = new JolkMetaClass("Child", parent, JolkFinality.OPEN, JolkVisibility.PUBLIC, JolkTypeCategory.CLASS, Collections.emptyMap(), Collections.emptyMap());
 
-            assertEquals(parent, child.callMetaMember("superclass", new Object[]{}), "Should return parent meta class");
+            assertEquals(parent, subNode.callMetaMember("superclass", new Object[]{}), "Should return parent meta class");
             assertEquals(JolkNothing.INSTANCE, parent.callMetaMember("superclass", new Object[]{}), "Root class superclass should be Nothing");
         } finally {
             context.leave();
@@ -383,10 +383,10 @@ public class JolkMetaClassTest extends JolcTestBase {
             Object method = new Object(); // Dummy member
             Map<String, Object> parentMembers = Collections.singletonMap("inherited", method);
             JolkMetaClass parent = new JolkMetaClass("Parent", null, JolkFinality.OPEN, JolkVisibility.PUBLIC, JolkTypeCategory.CLASS, parentMembers, Collections.emptyMap());
-            JolkMetaClass child = new JolkMetaClass("Child", parent, JolkFinality.OPEN, JolkVisibility.PUBLIC, JolkTypeCategory.CLASS, Collections.emptyMap(), Collections.emptyMap());
+            JolkMetaClass subNode = new JolkMetaClass("Child", parent, JolkFinality.OPEN, JolkVisibility.PUBLIC, JolkTypeCategory.CLASS, Collections.emptyMap(), Collections.emptyMap());
             
-            assertEquals(method, child.lookupInstanceMember("inherited"), "Should find member in superclass");
-            assertNull(child.lookupInstanceMember("nonexistent"), "Should return null for missing member");
+            assertEquals(method, subNode.lookupInstanceMember("inherited"), "Should find member in superclass");
+            assertNull(subNode.lookupInstanceMember("nonexistent"), "Should return null for missing member");
         } finally {
             context.leave();
         }

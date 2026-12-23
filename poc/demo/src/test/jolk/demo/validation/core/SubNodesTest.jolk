@@ -1,0 +1,40 @@
+~ demo.validation.core;
+
++ demo.validation.core.ExecutionContext;
++ demo.validation.domain.ContactForm;
++ demo.validation.domain.Person;
++ demo.validation.domain.Document;
++ demo.validation.rules.DocumentValidation;
++ jolk.test.api.TestCase;
+
+/// # SubNode
+///
+/// @author Wouter Roose
+///
+class SubNodesTest extends TestCase {
+
+    testSubNodes_success() {
+        nodes = SubNodes[ContactForm, Document] #new(DocumentValidation #new, ContactForm ##documents);
+        #assertIsPresent(nodes);
+        #assertIsPresent(nodes #validation);
+        #assertIsPresent(nodes #supplier);
+
+        context = ExecutionContext #new;
+        nodes #accept(#getForm("pdf"), context);
+        #assertFalse(context #hasProblem)
+    }
+
+    testSubNodes_failure() {
+        nodes = SubNodes[ContactForm, Document] #new(DocumentValidation #new, ContactForm ##documents);
+
+        context = ExecutionContext #new;
+        nodes #accept(#getForm("txt"), context);
+        #assertTrue(context #hasProblem)
+    }
+
+    ContactForm getForm(String type) {
+        ^ ContactForm #new 
+            #addDocument(Document #new("Document", type, "A document", #[1, 2, 3]))
+    }
+
+}

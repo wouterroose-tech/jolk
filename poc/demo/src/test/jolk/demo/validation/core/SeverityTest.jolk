@@ -1,0 +1,47 @@
+~ demo.validation.core;
+
++ jolk.test.api.TestCase;
+
+& demo.validation.core.Severity.ERROR;
+
+/// # SeverityTest
+///
+/// @author Wouter Roose
+///
+class SeverityTest extends TestCase {
+    
+    testName() {
+        #assertEquals("ERROR", Severity #ERROR #name);
+    }
+    
+    testIdentity() {
+        #assertTrue(Severity #ERROR #isPresent);
+        #assertSame(Severity #ERROR, Severity #ERROR);
+        #assertTrue(Severity #ERROR == Severity #ERROR);
+        #assertTrue(Severity #ERROR != Severity #WARNING);
+    }
+    
+    testEquality() {
+        #assertSame(Severity #ERROR, Severity #ERROR);
+        #assertTrue(Severity #ERROR ~~ Severity #ERROR);
+        #assertTrue(Severity #ERROR !~ Severity #WARNING);
+    }
+    
+    testMetaProjection() {
+        #assertSame(ERROR, Severity #ERROR);
+    }
+    
+    testIsSeverity() {
+        Severity severity = Severity #ERROR;
+        #assertTrue(severity #isError);
+        #assertFalse(severity #isWarning);
+    }
+    
+    testSeverityEnumOrdinal() {
+        #assertEquals(0, Severity #ERROR #ordinal);
+        #assertEquals(1, Severity #WARNING #ordinal);
+        #assertEquals(2, Severity #INFO #ordinal);
+        #assertEquals(3, Severity #DEBUG #ordinal);
+    }
+
+}

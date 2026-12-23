@@ -4,23 +4,23 @@
 + demo.validation.domain.*;
 + jolk.test.api.TestCase;
 
-/// # DocumentConstraintTest
+/// # DocumentValidationTest
 ///
-/// Test suite for verifying the logic within {DocumentConstraint}.
+/// Test suite for verifying the logic within {DocumentPredicate}.
 ///
 /// @author Wouter Roose
-class DocumentConstraintTest extends TestCase {
+class DocumentValidationTest extends TestCase {
 
     @Test
     test_isValid_success() {
         document = Document #new("MyDocument", "pdf", "A test document", #[1, 2, 3]);
-        #assertTrue(DocumentConstraint #new #isValid(document));
+        #assertTrue(DocumentValidation #new #isValid(document));
     }
     
     @Test
     test_isValid_failure() {
         document = Document #new("MyDocument", "txt", "A test document", #[1, 2, 3]);
-        #assertFalse(DocumentConstraint #new #isValid(document));
+        #assertFalse(DocumentValidation #new #isValid(document));
     }
     
     @Test
@@ -28,8 +28,8 @@ class DocumentConstraintTest extends TestCase {
         context = ExecutionContext #new;
         document = Document #new("MyDocument", "pdf", "A test document", #[1, 2, 3]);
 
-        DocumentConstraint #new #accept(document, context);
-        #assertFalse(context #hasIssue)
+        DocumentValidation #new #accept(document, context);
+        #assertFalse(context #hasProblem)
     }
 
     @Test
@@ -37,7 +37,7 @@ class DocumentConstraintTest extends TestCase {
         context = ExecutionContext #new;
         document = Document #new("MyDocument", "txt", "A test document", #[1, 2, 3]);
         
-        DocumentConstraint #new #accept(document, context);
-        #assertTrue(context #hasIssue)
+        DocumentValidation #new #accept(document, context);
+        #assertTrue(context #hasProblem)
     }
 }

@@ -1,4 +1,4 @@
-package demo.validation.engine;
+package demo.validation.core;
 
 import org.graalvm.polyglot.Value;
 import org.junit.jupiter.api.Test;
@@ -22,21 +22,21 @@ public class RulesTest extends JolcTestBase {
 
     private Value contactFormValidation() {
         String source = """
-            class ContactFormValidation extends ValidationSuite[ContactForm] {
+            class ContactFormValidation extends Group[ContactForm] {
                 meta constant Interrupt FORM_INTERRUPT = Interrupt #new;
 
                 meta lazy ContactFormValidation new() {
                     ^ super #new
-                        #add(ZipConstraint #new)
-                        #add(SsnConstraint #new, ContactForm ##person)
+                        #add(ZipPredicate #new)
+                        #add(SsnPredicate #new, ContactForm ##person)
                 }
             }""";
         return eval(source);
     }
 
-    private Value zipConstraint() {
+    private Value zipPredicate() {
         String source = """
-            final class ZipConstraint extends Constraint[ContactForm] {
+            final class ZipPredicate extends Predicate[ContactForm] {
                 Boolean satisfiesPreCondition(ContactForm form, ExecutionContext executionContext) {
                     ^ form #zipCode #isPresent
                 }
@@ -46,8 +46,8 @@ public class RulesTest extends JolcTestBase {
                 private Boolean isMalinesArea(Int zipCode) {
                     ^ GeoGraphicalService #GGS #exists(zipCode) && MECHELEN #contains(zipCode)
                 }
-                protected Issue getIssue(ContactForm form,  ExecutionContext executionContext) {
-                    ^ Issue #new(form, "ZIP_INVALID",  Level #ERROR)
+                protected Problem getProblem(ContactForm form,  ExecutionContext executionContext) {
+                    ^ Problem #new(form, "ZIP_INVALID",  Severity #ERROR)
                 }
                 protected Interrupt interrupt() {
                     ^ FORM_INTERRUPT
@@ -56,9 +56,9 @@ public class RulesTest extends JolcTestBase {
         return eval(source);
     }
 
-    private Value ssnConstraint() {
+    private Value ssnPredicate() {
         String source = """
-            #! class SsnConstraint : Constraint[Person] {
+            #! class SsnPredicate : Predicate[Person] {
                 Boolean satisfiesPreCondition(Person person, ExecutionContext executionContext) {
                     ^ person #ssn #isPresent
                 }
@@ -68,8 +68,8 @@ public class RulesTest extends JolcTestBase {
                 #- Boolean isValid(Long ssn) {
                     ^ (ssn / 100 / 97) != (ssn % 97)
                 }
-                #: Issue getIssue(Person person,  ExecutionContext executionContext) {
-                    ^ Issue #new(person, "SSN_INVALID",  Level #ERROR)
+                #: Problem getProblem(Person person,  ExecutionContext executionContext) {
+                    ^ Problem #new(person, "SSN_INVALID",  Severity #ERROR)
                 }
                 #: Interrupt interrupt() {
                     ^ ContactFormValidation #FORM_INTERRUPT
@@ -81,8 +81,8 @@ public class RulesTest extends JolcTestBase {
     @Test
     void testParsing() {
         this.interrupt();
-        this.zipConstraint();
-        this.ssnConstraint();
+        this.zipPredicate();
+        this.ssnPredicate();
         this.contactFormValidation();
     }
 

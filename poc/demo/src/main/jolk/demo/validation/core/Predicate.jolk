@@ -1,0 +1,25 @@
+~ demo.validation.core;
+
+/// # Predicate
+///
+/// @author Wouter Roose
+
+abstract class Predicate[T] : Constraint[T] {
+
+    @Override
+    /// Executes the logic. 
+    /// 
+    /// If the subject is valid, the method returns self immediately.
+    /// Otherwise, it adds an problem to the context and triggers a potential interrupt.
+    package final doAccept(T subject, ExecutionContext context) {
+        #isValid(subject) ? { ^ self };
+        context #add(subject, #problem(subject, context));
+        #interrupt #ifPresent { i -> i #throw }
+    }
+
+    /// Returns true when the constraint is valid.
+    protected abstract Boolean isValid(T subject);
+
+    /// Creates the problem when the constraint.
+    protected abstract Problem problem(T subject, ExecutionContext context);
+}

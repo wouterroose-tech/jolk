@@ -15,7 +15,7 @@ import tolk.JolcTestBase;
 public class JolkEnumTest extends JolcTestBase {
 
     private final String enumSource = """
-            enum Level {
+            enum Severity {
                 ERROR; WARNING; INFO; DEBUG;
                 Boolean isError() { ^ self == ERROR }
                 Boolean isWarning() { ^ self == WARNING }
@@ -39,8 +39,8 @@ public class JolkEnumTest extends JolcTestBase {
     }
 
     @Test
-    public void testLevelEnumConstants() {
-        // Test that Level enum constants are accessible
+    public void testSeverityEnumConstants() {
+        // Test that Severity enum constants are accessible
         Value levelClass = eval(enumSource);
         assertNotNull(levelClass);
 
@@ -66,7 +66,7 @@ public class JolkEnumTest extends JolcTestBase {
     }
 
     @Test
-    public void testLevelEnumMethods() {
+    public void testSeverityEnumMethods() {
         Value levelClass = eval(enumSource);
 
         // Test ERROR constant methods
@@ -85,7 +85,7 @@ public class JolkEnumTest extends JolcTestBase {
     }
 
     @Test
-    public void testLevelEnumOrdinal() {
+    public void testSeverityEnumOrdinal() {
         Value levelClass = eval(enumSource);
 
         assertEquals(0, levelClass.getMember("ERROR").invokeMember("ordinal").asInt());
@@ -100,7 +100,7 @@ public class JolkEnumTest extends JolcTestBase {
         String source = """
             class MyClass {
                 String run() {
-                    Level level = Level #ERROR;
+                    Severity level = Severity #ERROR;
                     level #ifPresent { l -> ^l #isError ? l #name };
                     ^null;
                 }
@@ -113,7 +113,7 @@ public class JolkEnumTest extends JolcTestBase {
     @Test
     void testEnumValueUnicity() {
         String source = """
-            enum Level { ONE; TWO; THREE;
+            enum Severity { ONE; TWO; THREE;
                  Boolean isONE() { ^ self == ONE }
             }""";
         Value level = eval(source);
@@ -125,11 +125,11 @@ public class JolkEnumTest extends JolcTestBase {
         source = """
             class MyClass {
                 Boolean shouldBeTrue() {
-                    ^ Level #ONE == Level #ONE
+                    ^ Severity #ONE == Severity #ONE
                         && Error #ONE == Error #ONE;
                 }
                 Boolean shouldBeFalse() {
-                    ^ Level #ONE == Error #ONE;
+                    ^ Severity #ONE == Error #ONE;
                 }
             }""";
         Value instance = eval(source).invokeMember("new");

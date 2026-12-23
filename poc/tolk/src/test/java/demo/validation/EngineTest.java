@@ -9,20 +9,20 @@ import tolk.JolcTestBase;
 
 public class EngineTest extends JolcTestBase {
     
-    private Value childrenValidation() {
+    private Value subNodesValidation() {
         String source = """
-            package final class ChildrenValidation[T, R] extends Node[T] {
+            package final class SubNodeConstraint[T, R] extends Node[T] {
                 Function[T, List[R]] supplier;
-                Validation[R] validation;
+                Constraint[R] constraint;
                 @Override
                 accept(T subject, E executionContext) {
                     #delegate(#supplier #apply(subject), executionContext);
                 }
-                private delegate(List[R] children, E executionContext) {
-                    children #isEmpty {^self};
+                private delegate(List[R] subNodes, E executionContext) {
+                    subNodes #isEmpty {^self};
                     { StructuredTaskScope #open(Joiner #allSuccessfulOrThrow) }
                         #try { scope ->
-                            children #forEach {child -> scope #fork {#validation #accept(child, executionContext) } };
+                            subNodes #forEach {subNode -> scope #fork {#constraint #accept(subNode, executionContext) } };
                             scope #join }
                         #catch { InterruptedException e ->
                             Thread #currentThread #interrupt;
@@ -32,56 +32,56 @@ public class EngineTest extends JolcTestBase {
         return eval(source);
     }
     
-    private Value childRequirement() {
+    private Value subNodeRequirement() {
         String source = """
-            protocol ChildRequirement[T, R] {
-                ValidationSuite[T] add(Validation[R] validation);
+            protocol SubNodeRequirement[T, R] {
+                Group[T] add(Constraint[R] validation);
             }""";
         return eval(source);
     }
     
-    private Value childRequirementBridge() {
+    private Value subNodeRequirementBridge() {
         String source = """
-            package final class ChildRequirementBridge[T, R] implements ChildRequirement[T, R] {
-                ValidationSuite[T] master;
+            package final class SubNodeValRequirementBridge[T, R] implements SubNodeValRequirement[T, R] {
+                Group[T] master;
                 Function[T, R] supplier;
-                final ValidationSuite[T] add(Validation[R] validation) {
+                final Group[T] add(Constraint[R] validation) {
                     // Construct the internal node and revert to master
-                    #master #add(ChildValidation[T, R] #new(#supplier, #validation))
+                    #master #add(SubNodeConstraint[T, R] #new(#supplier, #validation))
                 }
             }""";
         return eval(source);
     }
     
-    private Value childValidation() {
+    private Value subNodeValidation() {
         String source = """
-            package final class ChildValidation[T, R] extends Node[T] {
+            package final class SubNodeConstraint[T, R] extends Node[T] {
                 Function[T, R] supplier;
-                Validation[R] validation;
+                Constraint[R] constraint;
                 @Override
                 accept(T subject, ExecutionContext executionContext) {
-                    #supplier #apply(subject) #ifPresent { child -> #validation #accept(child, executionContext) }
+                    #supplier #apply(subject) #ifPresent { subNode -> #constraint #accept(subNode, executionContext) }
                 }
             }""";
         return eval(source);
     }
     
-    private Value constraint() {
+    private Value predicate() {
         String source = """
-            abstract class Constraint[T] extends Validation[T] {
+            abstract class Predicate[T] extends Constraint[T] {
 
                 @Override
                 package final doAccept(T subject, ExecutionContext executionContext) {
                     (#isValid(subject)) ? { ^ self };
-                    executionContext #add(subject, #getIssue(subject, executionContext));
+                    executionContext #add(subject, #getProblem(subject, executionContext));
                     #interrupt #ifPresent { i -> i #throw }
                 }
 
-                /// Returns true when the constraint is violated for the given subject.
+                /// Returns true when the predicate is violated for the given subject.
                 protected abstract Boolean isValid(T subject);
 
-                /// Creates the issue to add when the constraint fails for the given subject.
-                protected abstract Issue getIssue(T subject, ExecutionContext executionContext);
+                /// Creates the issue to add when the predicate fails for the given subject.
+                protected abstract Problem getProblem(T subject, ExecutionContext executionContext);
             }""";
         return eval(source);
     }
@@ -98,7 +98,7 @@ public class EngineTest extends JolcTestBase {
     
     private Value validation() {
         String source = """
-            package abstract class Validation[T] extends Node[T] {
+            package abstract class Constraint[T] extends Node[T] {
                 protected Boolean satisfiesPreCondition(T subject, ExecutionContext executionContext) {
                     ^ true
                 }
@@ -114,16 +114,16 @@ public class EngineTest extends JolcTestBase {
     
     private Value validationSuite() {
         String source = """
-            abstract class ValidationSuite[T] extends Validation[T] {
+            abstract class Group[T] extends Constraint[T] {
                 stable Array[Node[T]] nodes = #[];
-                final add(Constraint[T] constraint) {
-                    #nodes #add(constraint)
+                final add(Predicate[T] predicate) {
+                    #nodes #add(predicate)
                 }
-                package final [R] add(ChildValidation[T, R] suite) {
+                package final [R] add(SubNodeConstraint[T, R] suite) {
                     #nodes #add(suite)
                 }
-                final [R] ChildRequirement[T, R] subject(Function[T, R] supplier) {
-                    ^ ChildRequirementBridge[T, R] #new(self, #supplier)
+                final [R] SubNodeValRequirement[T, R] subject(Function[T, R] supplier) {
+                    ^ SubNodeValRequirementBridge[T, R] #new(self, #supplier)
                 }
                 final validate(T subject, ExecutionContext executionContext) {
                     { #accept(subject, executionContext) }
@@ -132,9 +132,9 @@ public class EngineTest extends JolcTestBase {
                 package final doAccept(T subject, ExecutionContext executionContext) {
                     { #nodes #forEach { node -> node #accept(subject, executionContext) } }
                         #catch { 
-                            // the further validation of this ruleset is ignored on an interrupt
+                            // the further validation is ignored on an interrupt
                             Interrupt e ->  (e != #interrupt) ? e #throw
-                            // no action required, the containing ruleset will resume the validation
+                            // no action required, the containing node will resume the validation
                         }
                 }
             }""";
@@ -156,16 +156,16 @@ public class EngineTest extends JolcTestBase {
 
     private Value executionContext() {
         String source = """
-            ~ demo.validation.engine;
+            ~ demo.validation.core;
             & java.util.function.Predicate;
             & java.util.ArrayList;
-            & demo.validation.engine.Level.WARNING;
+            & demo.validation.core.Severity.WARNING;
             class ExecutionContext {
-                stable ArrayList[Issue] issues = #[];
-                Self add(Object subject, Issue issue) {
+                stable ArrayList[Problem] issues = #[];
+                Self add(Object subject, Problem issue) {
                     #issues #add(issue)
                 }
-                Boolean hasIssue() {
+                Boolean hasProblem() {
                     ^ !#issues #isEmpty
                 }
                 Boolean hasError() {
@@ -174,10 +174,10 @@ public class EngineTest extends JolcTestBase {
                 Boolean hasWarning() {
                     ^ #hasMatch {i -> i #match(WARNING) }
                 }
-                Boolean hasIssue(Object subject) {
+                Boolean hasProblem(Object subject) {
                     ^ #hasMatch {i -> i #concerns(subject)}
                 }
-                private Boolean hasMatch(Predicate[Issue] p) {
+                private Boolean hasMatch(Predicate[Problem] p) {
                     ^ #issues #anyMatch(p)
                 }
             }""";  
@@ -187,18 +187,18 @@ public class EngineTest extends JolcTestBase {
     @Test
     void test() {
         this.interrupt();
-        this.childrenValidation();
-        this.childRequirement();
-        this.childRequirementBridge();
-        this.childValidation();
-        this.constraint();
+        this.subNodesValidation();
+        this.subNodeRequirement();
+        this.subNodeRequirementBridge();
+        this.subNodeValidation();
+        this.predicate();
         this.node();
         this.validation();
         Value ruleSuiteClass = this.validationSuite();
         Value ruleSuite = ruleSuiteClass.invokeMember("new");
         Value context = this.executionContext().invokeMember("new");
         ruleSuite.invokeMember("validate" , null, context);
-        assertFalse(context.invokeMember("hasIssue").asBoolean());
+        assertFalse(context.invokeMember("hasProblem").asBoolean());
     }
 
 }

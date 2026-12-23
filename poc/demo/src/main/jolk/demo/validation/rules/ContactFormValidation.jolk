@@ -1,19 +1,19 @@
 ~ demo.validation.rules;
 
-+ demo.validation.engine.ChildValidation;
-+ demo.validation.engine.ChildrenValidation;
-+ demo.validation.engine.Interrupt;
-+ demo.validation.engine.ValidationSuite;
++ demo.validation.core.SubNode;
++ demo.validation.core.SubNodes;
++ demo.validation.core.Interrupt;
++ demo.validation.core.Group;
 + demo.validation.domain.ContactForm;
 + demo.validation.domain.Document;
 + demo.validation.domain.Person;
-+ demo.validation.rules.DocumentConstraint;
-+ demo.validation.rules.SsnConstraint;
++ demo.validation.rules.DocumentPredicate;
++ demo.validation.rules.SsnPredicate;
 
 ///
 /// @author Wouter Roose
 
-class ContactFormValidation extends ValidationSuite[ContactForm] {
+class ContactFormValidation extends Group[ContactForm] {
 
     meta constant Interrupt FORM_INTERRUPT = Interrupt #new;
 
@@ -21,28 +21,26 @@ class ContactFormValidation extends ValidationSuite[ContactForm] {
     meta ContactFormValidation setup() {
         ^ #new
             //#add basic constraint
-            #add(ZipConstraint #new)
-            //#add ChildValidation via method reference
-            //#add(SsnConstraint #new, ContactForm ##person)
-            #addChildValidation(SsnConstraint #new, ContactForm ##person)
-            // #add children ruleset via method reference
-            //#add(DocumentConstraint #new, ContactForm ##documents)
-            #addChildrenValidation(DocumentConstraint #new, ContactForm ##documents)
+            #add(ZipPredicate #new)
+            //#add SubNode via method reference
+            #addSubNode(SsnPredicate #new, ContactForm ##person)
+            // #add nodes via method reference
+            #addSubNodes(DocumentPredicate #new, ContactForm ##documents)
     }
 
     // temporary fix for overloading
-    add(Constraint[T] constraint) {
+    add(Predicate[T] constraint) {
         #nodes #add(constraint)
     }
 
     // temporary fix for overloading
-    final [R] addChildValidation(Validation[Person] validation, Function[ContactForm, Person] supplier) {
-        #nodes #add(ChildValidation[ContactForm, Person] #new(validation, supplier))
+    final [R] addSubNode(Constraint[Person] validation, Function[ContactForm, Person] supplier) {
+        #nodes #add(SubNode[ContactForm, Person] #new(validation, supplier))
     }
 
     // temporary fix for overloading
-    final [R] addChildrenValidation(Validation[Document] validation, Function[ContactForm, List[Document]] supplier) {
-        #nodes #add(ChildrenValidation[ContactForm, Document] #new(validation, supplier))
+    final [R] addSubNodes(Constraint[Document] validation, Function[ContactForm, List[Document]] supplier) {
+        #nodes #add(SubNodes[ContactForm, Document] #new(validation, supplier))
     }
     
 }

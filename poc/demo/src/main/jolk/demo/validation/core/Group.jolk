@@ -1,0 +1,47 @@
+~ demo.validation.core;
+
++ java.util.List;
++ java.util.ArrayList;
++ java.util.function.Function;
+
+/// Composite, a group of nodes.
+///
+/// @author Wouter Roose
+
+abstract class Group[T] extends Constraint[T] {
+
+    stable ArrayList[Node[T]] nodes = #[];
+
+    /// Adds a predicate to this group.
+    final add(Predicate[T] constraint) {
+        #nodes #add(constraint)
+    }
+
+    /// Adds a subnode for hierarchical composition.
+    final [R] add(Constraint[R] validation, Function[T, R] supplier) {
+        #nodes #add(SubNode[T, R] #new(supplier, validation))
+    }
+
+    /// Adds a subnode for hierarchical composition.
+    final [R] add(Constraint[R] validation, Function[T, List[R]] supplier) {
+        #nodes #add(SubNodes[T, R] #new(supplier, validation))
+    }
+
+    /// Validates the subject by visiting each node.
+    /// Any [Interrupt] at the root severity is caught and ignored.
+    final validate(T subject, ExecutionContext context) {
+        { #accept(subject, context) }
+           #catch { Interrupt e -> /* ignore */ }
+    }
+
+    /// Visit each node. If an [Interrupt] is caught that matches validation continues at his level.
+    package final doAccept(T subject, ExecutionContext context) {
+        { #nodes #forEach { node -> 
+            node #accept(subject, context) } }
+            #catch { 
+                // the further validation is ignored on an interrupt
+                Interrupt e ->  (e != #interrupt) ? e #throw
+                // no action required, the containing node will resume the validation
+            }
+    }
+}

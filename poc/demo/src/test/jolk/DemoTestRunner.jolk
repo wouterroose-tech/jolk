@@ -16,14 +16,14 @@
 + demo.validation.domain.PersonTest;
 + demo.validation.domain.DocumentTest;
 + demo.validation.domain.ContactFormTest;
-+ demo.validation.engine.ChildValidationTest;
-+ demo.validation.engine.ChildrenValidationTest;
-+ demo.validation.engine.IssueTest;
-+ demo.validation.engine.LevelTest;
++ demo.validation.core.SubNodeTest;
++ demo.validation.core.SubNodesTest;
++ demo.validation.core.ProblemTest;
++ demo.validation.core.SeverityTest;
 + demo.validation.rules.ContactFormValidationTest;
-+ demo.validation.rules.DocumentConstraintTest;
-+ demo.validation.rules.SsnConstraintTest;
-+ demo.validation.rules.ZipConstraintTest;
++ demo.validation.rules.DocumentValidationTest;
++ demo.validation.rules.SsnValidationTest;
++ demo.validation.rules.ZipValidationTest;
 + mock.MockTest;
 
 /// # DemoTestRunner
@@ -77,19 +77,19 @@ class DemoTestRunner extends TestRunner {
     TestSuite engine() {
         // TODO add tests for each engine class
         ^ TestSuite
-            #new("demo.validation.engine")
-            #addTestCase(LevelTest)
-            #addTestCase(IssueTest)
-            #addTestCase(ChildValidationTest)
-            #addTestCase(ChildrenValidationTest)
+            #new("demo.validation.core")
+            #addTestCase(SeverityTest)
+            #addTestCase(ProblemTest)
+            #addTestCase(SubNodeTest)
+            #addTestCase(SubNodesTest)
     }
 
     TestSuite rules() {
         ^ TestSuite
             #new("demo.validation.rules")
-            #addTestCase(ZipConstraintTest)
-            #addTestCase(SsnConstraintTest)
-            #addTestCase(DocumentConstraintTest)
+            #addTestCase(ZipValidationTest)
+            #addTestCase(SsnValidationTest)
+            #addTestCase(DocumentValidationTest)
             #addTestCase(ContactFormValidationTest)
     }
 

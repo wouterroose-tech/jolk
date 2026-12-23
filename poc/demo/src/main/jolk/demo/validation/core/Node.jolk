@@ -1,0 +1,15 @@
+~ demo.validation.core;
+
+/// # Node
+/// 
+/// Abstract root, the entry point for navigational behaviour.
+///
+/// @param [T] the type of the validation subject
+///
+/// @author Wouter Roose
+
+package abstract class Node[T] {
+
+    /// Visits this node with the given subject and execution context.
+    package abstract accept(T subject, ExecutionContext context);
+}

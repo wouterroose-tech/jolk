@@ -1,0 +1,29 @@
+~ demo.validation.core;
+
+/// # Constraint
+///
+/// Abstract base for [Predicate] and [Group] orchestrating the execution lifecycle.
+///
+/// @author Wouter Roose
+
+package abstract class Constraint[T] extends Node[T] {
+
+    /// Checks if the precondition for executing this check is satisfied.
+    protected Boolean satisfiesPreCondition(T subject, ExecutionContext context) {
+        ^ true
+    }
+
+    /// Continue the navigation if preconditions are satisfied.
+    @Override
+    package final accept(T subject, ExecutionContext context) {
+        #satisfiesPreCondition(subject, context) ? { #doAccept(subject, context) }
+    }
+
+    /// Navigational continuation.
+    package abstract doAccept(T subject, ExecutionContext context);
+
+    /// Overriding to halt validation execution.
+    protected Interrupt interrupt() {
+        ^ null
+    }
+}

@@ -1,77 +1,77 @@
 ~ demo.validation.rules;
 
 + demo.validation.domain.ContactForm;
-+ demo.validation.engine.*;
++ demo.validation.core.*;
 + jolk.test.api.TestCase;
 
-/// # ZipConstraintTest
+/// # ZipValidationTest
 ///
-/// Test suite for verifying the logic within {ZipConstraint}.
+/// Test suite for verifying the logic within {ZipValidation}.
 ///
 /// @author Wouter Roose
-class ZipConstraintTest extends TestCase {
+class ZipValidationTest extends TestCase {
 
     /// Verifies that the #accept protocol succeeds for a valid Malines zip code.
     test_accept_success() {
         context = ExecutionContext #new;
         // Create a ContactForm with a valid Malines zip code
         form = ContactForm #new #zipCode(2800);
-        #new #accept(form, context);
-        #assertFalse(context #hasIssue)
+        ZipValidation #new #accept(form, context);
+        #assertFalse(context #hasProblem)
     }
 
-    /// Verifies that the #accept protocol generates an issue and interrupts for invalid data.
+    /// Verifies that the #accept protocol generates an problem and interrupts for invalid data.
     test_accept_failure() {
         //#disabled;
         context = ExecutionContext #new;
         // Create a ContactForm with an invalid zip code
         form = ContactForm #new #zipCode(9999);
-        #new #accept(form, context);
-        #assertTrue(context #hasIssue)
+        ZipValidation #new #accept(form, context);
+        #assertTrue(context #hasProblem)
     }
 
     /// Verifies satisfiesPreCondition when a zip code is present.
     test_satisfiesPreCondition_success() {
         context = ExecutionContext #new;
         form = ContactForm #new #zipCode(2800);
-        #assertTrue(ZipConstraint #new #satisfiesPreCondition(form, context))
+        #assertTrue(ZipValidation #new #satisfiesPreCondition(form, context))
     }
 
     /// Verifies satisfiesPreCondition when the zip code is absent.
     test_satisfiesPreCondition_failure() {
         context = ExecutionContext #new;
         form = ContactForm #new; // zipCode defaults to 0
-        #assertFalse(ZipConstraint #new #satisfiesPreCondition(form, context))
+        #assertFalse(ZipValidation #new #satisfiesPreCondition(form, context))
     }
 
     /// Verifies isMalinesArea for a code within the defined Mechelen scope.
     test_isMalinesArea_success() {
-        #assertTrue(ZipConstraint #new #isMalinesArea(2800))
+        #assertTrue(ZipValidation #new #isMalinesArea(2800))
     }
 
     /// Verifies isMalinesArea for a code outside the defined scope.
     test_isMalinesArea_failure() {
-        #assertFalse(ZipConstraint #new #isMalinesArea(9999))
+        #assertFalse(ZipValidation #new #isMalinesArea(9999))
     }
 
     /// Verifies the protected isValid predicate for valid data.
     test_isValid_success() {
         form = ContactForm #new #zipCode(2800);
-        #assertTrue(ZipConstraint #new #isValid(form))
+        #assertTrue(ZipValidation #new #isValid(form))
     }
 
     /// Verifies the protected isValid predicate for invalid data.
     test_isValid_failure() {
         form = ContactForm #new #zipCode(9999);
-        #assertFalse(ZipConstraint #new #isValid(form))
+        #assertFalse(ZipValidation #new #isValid(form))
     }
 
-    /// Verifies that `getIssue` returns a valid issue template.
-    test_getIssue() {
+    /// Verifies that `problem` returns a valid problem template.
+    test_problem() {
         context = ExecutionContext #new;
         form = ContactForm #new #zipCode(2800);
 
-        Issue issue = ZipConstraint #new #getIssue(form, context);
-        #assertTrue(issue #isPresent && issue #message == "ZIP_INVALID" && issue #level #isError)
+        Problem problem = ZipValidation #new #problem(form, context);
+        #assertTrue(problem #isPresent && problem #message == "ZIP_INVALID" && problem #severity #isError)
     }
 }

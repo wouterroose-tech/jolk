@@ -7,25 +7,25 @@ import org.junit.jupiter.api.Test;
 
 import tolk.JolcTestBase;
 
-public class SsnConstraintTest  extends JolcTestBase {
+public class SsnValidationTest  extends JolcTestBase {
 
     private Value issueType() {
         String source = """
-            ~ demo.validation.engine;
-            record Issue {
+            ~ demo.validation.core;
+            record Problem {
                 Object subject;
                 String message;
-                Level level;
+                Severity level;
                 Boolean concerns(Object subject) { ^ #subject == subject }
-                Boolean match(Level level) { ^ #level == level }
+                Boolean match(Severity level) { ^ #level == level }
             }""";
         return eval(source);
     }
 
     private Value levelEnum() {
         String source = """
-            ~ demo.validation.engine;
-            enum Level {
+            ~ demo.validation.core;
+            enum Severity {
                 ERROR; WARNING; INFO; DEBUG;
                 Boolean isError() { ^ self == ERROR }
             }""";  
@@ -36,13 +36,13 @@ public class SsnConstraintTest  extends JolcTestBase {
         String source = """
             & java.util.function.Predicate;
             & java.util.ArrayList;
-            & demo.validation.engine.Level.WARNING;
+            & demo.validation.core.Severity.WARNING;
             class ExecutionContext {
-                stable ArrayList[Issue] issues = #[];
-                Self add(Object subject, Issue issue) {
+                stable ArrayList[Problem] issues = #[];
+                Self add(Object subject, Problem issue) {
                     #issues #add(issue)
                 }
-                Boolean hasIssue() {
+                Boolean hasProblem() {
                     ^ !#issues #isEmpty
                 }
                 Boolean hasError() {
@@ -51,10 +51,10 @@ public class SsnConstraintTest  extends JolcTestBase {
                 Boolean hasWarning() {
                     ^ #hasMatch {i -> i #match(WARNING) }
                 }
-                Boolean hasIssue(Object subject) {
+                Boolean hasProblem(Object subject) {
                     ^ #hasMatch {i -> i #concerns(subject) }
                 }
-                private Boolean hasMatch(Predicate[Issue] p) {
+                private Boolean hasMatch(Predicate[Problem] p) {
                     ^ #issues #anyMatch(p)
                 }
             }""";  
@@ -75,7 +75,7 @@ public class SsnConstraintTest  extends JolcTestBase {
 
     private Value validation() {
         String source = """
-            package abstract class Validation[T] {
+            package abstract class Constraint[T] {
                 protected Boolean satisfiesPreCondition(T subject, ExecutionContext executionContext) {
                     ^ true
                 }
@@ -91,32 +91,32 @@ public class SsnConstraintTest  extends JolcTestBase {
         return eval(source);
     }
 
-    private Value constraint() {
+    private Value predicate() {
         String source = """
-            abstract class Constraint[T] extends Validation[T] {
+            abstract class Predicate[T] extends Constraint[T] {
                 package final doAccept(T subject, ExecutionContext executionContext) {
                     #isValid(subject) ? { ^ self };
-                    executionContext #add(subject, #getIssue(subject, executionContext));
+                    executionContext #add(subject, #getProblem(subject, executionContext));
                     #interrupt #ifPresent { i -> i #throw }
                 }
                 protected abstract Boolean isValid(T subject);
-                protected abstract Issue getIssue(T subject, ExecutionContext executionContext);
+                protected abstract Problem getProblem(T subject, ExecutionContext executionContext);
             }""";
         return eval(source);
     }
 
-    private Value SsnConstraint() {
+    private Value SsnPredicate() {
         String source = """
             + demo.validation.domain.Person;
-            #! class SsnConstraint : Constraint[Person] {
+            #! class SsnPredicate : Predicate[Person] {
                 #: Boolean isValid(Person person) {
                     ^ #isValid(person #ssn)
                 }
                 #- Boolean isValid(Long ssn) {
                     ^ 97 - ((ssn / 100) % 97) == (ssn % 100)
                 }
-                #: Issue getIssue(Person person,  ExecutionContext executionContext) {
-                    ^ Issue #new(person, "SSN_INVALID",  Level #ERROR)
+                #: Problem getProblem(Person person,  ExecutionContext executionContext) {
+                    ^ Problem #new(person, "SSN_INVALID",  Severity #ERROR)
                 }
                 #: Interrupt interrupt() {
                     ^ FORM_INTERRUPT
@@ -134,7 +134,7 @@ public class SsnConstraintTest  extends JolcTestBase {
         return eval(source);
     }
 
-    private Value testSsnConstraint() {
+    private Value testSsnPredicate() {
         String source = """
             + demo.validation.domain.Person;
             public class Test {
@@ -142,8 +142,8 @@ public class SsnConstraintTest  extends JolcTestBase {
                     ExecutionContext context = ExecutionContext #new;
                     // Use a valid SSN logic: 800101035 -> 97 - (8001010 % 97) = 35
                     Person person = Person #new #ssn(800101035);
-                    SsnConstraint #new #accept(person, context);
-                    ^ !context #hasIssue
+                    SsnPredicate #new #accept(person, context);
+                    ^ !context #hasProblem
                 }
             }""";
         return eval(source);
@@ -157,9 +157,9 @@ public class SsnConstraintTest  extends JolcTestBase {
         this.person();
         this.interrupt();
         this.validation();
-        this.constraint();
-        this.SsnConstraint();
-        this.testSsnConstraint();
+        this.predicate();
+        this.SsnPredicate();
+        this.testSsnPredicate();
     }
 
     @Test
@@ -170,9 +170,9 @@ public class SsnConstraintTest  extends JolcTestBase {
         this.person();
         this.interrupt();
         this.validation();
-        this.constraint();
-        this.SsnConstraint();
-        Value test = this.testSsnConstraint().invokeMember("new");
+        this.predicate();
+        this.SsnPredicate();
+        Value test = this.testSsnPredicate().invokeMember("new");
         assertTrue(test.invokeMember("test").asBoolean());
     }
 

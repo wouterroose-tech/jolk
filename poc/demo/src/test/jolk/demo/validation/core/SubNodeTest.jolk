@@ -1,0 +1,43 @@
+~ demo.validation.core;
+
++ demo.validation.core.ExecutionContext;
++ demo.validation.domain.ContactForm;
++ demo.validation.domain.Person;
++ demo.validation.rules.SsnValidation;
++ jolk.test.api.TestCase;
+
+/// # SubNode
+///
+/// @author Wouter Roose
+///
+class SubNodeTest extends TestCase {
+
+    testSubNode_success() {
+        node = SubNode[ContactForm, Person] #new(SsnValidation #new, ContactForm ##person);
+        #assertIsPresent(node);
+        #assertIsPresent(node #validation);
+        #assertIsPresent(node #supplier);
+
+        context = ExecutionContext #new;
+        node #accept(#getForm(800101035), context);
+        #assertFalse(context #hasProblem)
+    }
+
+    testSubNode_failure() {
+        node = SubNode[ContactForm, Person] #new(SsnValidation #new, ContactForm ##person);
+
+        context = ExecutionContext #new;
+        Boolean interrupted = false;
+        { 
+            node #accept(#getForm(800101099), context)
+        } #catch { 
+            Interrupt e -> interrupted = true
+        };
+        #assertTrue(interrupted && context #hasProblem)
+    }
+
+    ContactForm getForm(Long ssn) {
+        ^ ContactForm #new #person(Person #new #ssn(ssn))
+    }
+
+}

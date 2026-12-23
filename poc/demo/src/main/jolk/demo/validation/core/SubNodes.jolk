@@ -1,0 +1,30 @@
+~ demo.validation.core;
+
++ java.util.List;
++ java.util.concurrent.StructuredTaskScope;
++ java.util.concurrent.StructuredTaskScope.Joiner;
++ java.util.function.Function;
++ java.lang.foreign.MemorySegment.Scope;
+
+/// # SubNodes
+/// Validation node that visits a collection of subnodes.
+///
+/// - **R**: The domain object type of the supplied subnodes.
+///
+/// @author Wouter Roose
+
+package final class SubNodes[T, R] extends Node[T] {
+
+    Constraint[R] validation;
+    Function[T, List[R]] supplier;
+
+    /// Propagates to each of the subject's subnodes provided by the supplier.
+    @Override
+    accept(T subject, E context) {
+        #delegate(supplier #apply(subject), context);
+    }
+
+    private delegate(List[R] nodes, E context) {
+        nodes #forEach {node -> #validation #accept(node, context) }
+    }
+}

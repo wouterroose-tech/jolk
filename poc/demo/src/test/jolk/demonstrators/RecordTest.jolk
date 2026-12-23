@@ -1,7 +1,7 @@
 ~ demonstrators;
 
-+ demo.validation.engine.Issue;
-+ demo.validation.engine.Level;
++ demo.validation.core.Problem;
++ demo.validation.core.Severity;
 + jolk.test.api.TestCase;
 
 ///
@@ -11,24 +11,24 @@ public class RecordTest extends TestCase {
 
     @Test
     testCanonicalNew() {
-        Issue issue = Issue #new("Identity", "Validation failed", Level #ERROR);
-        #assertIsPresent(issue);
-        #assertTrue(issue #isPresent);
-        #assertEquals("Identity", issue #subject);
-        #assertEquals("Validation failed", issue #message);
-        #assertEquals(Level #ERROR, issue #level);
+        Problem problem = Problem #new("Identity", "Validation failed", Severity #ERROR);
+        #assertIsPresent(problem);
+        #assertTrue(problem #isPresent);
+        #assertEquals("Identity", problem #subject);
+        #assertEquals("Validation failed", problem #message);
+        #assertEquals(Severity #ERROR, problem #severity);
     }
 
     @Test
     testAccessors() {
-        Issue issue = Issue #new("Subject", "Message Content", Level #WARNING);
-        #assertEquals("Message Content", issue #message);
-        #assertEquals(Level #WARNING, issue #level);
+        Problem problem = Problem #new("Subject", "Message Content", Severity #WARNING);
+        #assertEquals("Message Content", problem #message);
+        #assertEquals(Severity #WARNING, problem #severity);
     }
 
     @Test
     testRunToString() {
-        Issue issue = Issue #new("Target", "String representation", Level #INFO);
-        #assertEquals("Issue[subject=Target, message=String representation, level=INFO]", issue #toString);
+        Problem problem = Problem #new("Target", "String representation", Severity #INFO);
+        #assertEquals("Problem[subject=Target, message=String representation, severity=INFO]", problem #toString);
     }
 }

@@ -1137,7 +1137,7 @@ The form validation framework illustrates several language aspects: types, creat
 
 The framework provides a set of abstract & final classes that are the basis for a form validation system.
 
-**class \- Node, ChildValidation, Validation, Suite, Constraint, Interrupt**
+**class \- Node, SubNode, Check, Group, Predicate, Interrupt**
 
 Demonstrated language concepts: generics, Self type alias, message chaining for control and exception flow, null object pattern
 
@@ -1147,23 +1147,21 @@ Demonstrated language concepts: generics, Self type alias, message chaining for 
 	}
 
 	//
-	package final class ChildValidation[T, R] extends Node[T] {
+	package final class SubNode[T, R] extends Node[T] {
 
 		Function[T, R] supplier;  
-		Validation[R] validation;
+		Constraint[R] constraint;
 
-		meta ChildValidation new(Function[T, R] supplier, Validation[R] validation) {
-			^ #new
-				#supplier(supplier)
-				#validation(validation)
+		meta SubNode new(Function[T, R] supplier, Constraint[R] constraint) {
+			^ #new #supplier(supplier) #Constraint(constraint)
 		}
 
 		package Self accept(T subject, ExecutionContext context) {  
-			supplier #value(subject) #ifPresent { child -> validation #accept(child, context) }  
+			supplier #value(subject) #ifPresent { child -> constraint #accept(child, context) }  
 		}  
 	}
 
-	package abstract class Validation[T] extends Node[T] {
+	package abstract class Constraint[T] extends Node[T] {
 
 		package final Self accept(T subject, ExecutionContext context) {  
 			(#satisfiesPreCondition(subject, context)) ? { #doAccept(subject, context) }  
@@ -1177,30 +1175,30 @@ Demonstrated language concepts: generics, Self type alias, message chaining for 
 	}
 
 	//
-	abstract class Constraint[T] extends Validation[T] {
+	abstract class Predicate[T] extends Constraint[T] {
 
 		package final Self doAccept(T subject, ExecutionContext context) {  
 			#isValid(subject) ? { ^ self };  
-			context #add(subject, #getIssue(subject, context));  
+			context #add(subject, #problem(subject, context));  
 			#interrupt #ifPresent { e -> e #throw }  
 		}
 
 		package abstract Boolean isValid(T subject);
 
-		package abstract Issue getIssue(T subject,ExecutionContext context);  
+		package abstract Problem problem(T subject,ExecutionContext context);  
 	}
 
 	//
-	abstract class ValidationSuite[T] extends Validation[T] {
+	abstract class Group[T] extends Constraint[T] {
 
 		constant Array[Node[T]] nodes = Array #new;
 
-		final Self add(Constraint[T] constraint) {
-        	nodes #add(constraint)
+		final Self add(Predicate[T] predicate) {
+        	nodes #add(predicate)
     	}
 
-		final [R] Self add(ChildValidation[T, R] suite) {
-        	nodes #add(suite)
+		final [R] Self add(SubNode[T, R] node) {
+        	nodes #add(node)
     	}
 
 		final Self validate(T subject, ExecutionContext executionContext) {
@@ -1211,9 +1209,9 @@ Demonstrated language concepts: generics, Self type alias, message chaining for 
 		package final Self doAccept(T subject, ExecutionContext executionContext) {
 			{ nodes #forEach {node -> node #accept(subject, executionContext)} }
 				#catch {
-					// the further validation of this ruleset is ignored on an interrupt
+					// the further check of this ruleset is ignored on an interrupt
 					Interrupt e ->  (e != #interrupt) ? e #throw
-					// no action required, the containing ruleset will resume the validation
+					// no action required, the containing ruleset will resume the check
 				}
 		}
 	}
@@ -1222,18 +1220,18 @@ Demonstrated language concepts: generics, Self type alias, message chaining for 
 	final class Interrupt extends Exception { ... }
 
 	//  
-	record Issue {  
+	record Problem {  
 		Object subject;  
 		String message;  
-		Level level;  
+		Severity severity;  
 	}
 
 	//  
-	enum Level { ERROR; WARNING; INFO }
+	enum Severity { ERROR; WARNING; INFO }
 
 ### Domain
 
-The domain types are a set of data objects and validation classes implementing a specific form validation.
+The domain types are a set of data objects.
 
 	//  
 	class ContactForm {  
@@ -1244,49 +1242,40 @@ The domain types are a set of data objects and validation classes implementing a
 	//  
 	class Person {  
 		Int ssn;  
-		String firstName;  
-		String lastName;
+		String name; 
 
 		Boolean ~~(Object other) {
 			(self == other) ? { ^ true };
 			other #instanceOf(Person) #ifPresent { p ->
 				^ (#ssn == p #ssn)
-					&& (#firstName ~~ p #firstName)
-					&& (#lastName ~~ p #lastName)
+					&& (#name ~~ p #name)
 			};
 			^ false
 		}
 
 	}
 
-### Validation
+### Execution
 
 Demonstrated language concepts: creation methods, message chaining, closure, DI, meta projection, expression evaluation
 
 	//  
-	class ContactFormValidation : ValidationSuite[ContactForm] {
+	class ContactFormValidation : Group[ContactForm] {
 
 		#+ meta constant Interrupt INTERRUPT = Interrupt #new;
 
-		// singleton in DI configuration  
-		meta lazy ContactFormValidation new() {  
+		meta new() {  
 			^ #new  
-				#add(ZipConstraint #new)
-				#add(InssConstraint #new, ContactForm ##person)
+				#add(ZipValidation #new)
+				#add(InssValidation #new, ContactForm ##person)
 		}
 
 		Interrupt interrupt() { ^ INTERRUPT }  
 	}
 
 	//
-	& demo.validation.rules.ContactFormValidation.INTERRUPT;
 
-	#! class InssConstraint : Constraint[Person] {
-
-		// singleton in DI configuration
-		meta lazy InssConstraint new() {  
-			^ super #new;  
-		}
+	#! class InssValidation : Predicate[Person] {
 
 		Boolean satisfiesPreCondition(Person person, ExecutionContext context) {  
 			^ person #ssn #isPresent
@@ -1300,8 +1289,8 @@ Demonstrated language concepts: creation methods, message chaining, closure, DI,
 			^ (inss / 97) != (ssn % 97)  
 		}
 
-		#: Issue getIssue(Person person,  ExecutionContext context) {  
-			^ Issue #new(person, "INSS_INVALID", Level #ERROR)  
+		#: Problem problem(Person person,  ExecutionContext context) {  
+			^ Problem #new(person, "INSS_INVALID", Severity #ERROR)  
 		}
 
 		#: Interrupt interrupt() { ^ INTERRUPT }  
@@ -1357,46 +1346,6 @@ Placing a closure within a parenthetical argument list—such as #`do(param, { l
 	db #query(sql) #each { row -> ... };
 
 ## Design Patterns
-
-### Fluent State-Chaining Technique
-
-Jolk supports method chaining and domain-specific language (DSL) construction using a state-chaining technique. By returning target identities or updated receiver states from message sends, execution flows naturally through sequential dispatches without requiring specialised control-flow syntax or macro mechanisms. It resolves overloading anti-patterns—where a single selector accepts multiple disparate argument types—by reifying context shifts into transitional identities.
-
-This technique allows an identity to delegate its messaging protocol to a contextual proxy. The code remains linear and declarative, eliminating nested closures or multi-argument calls. A State-Chaining Fluent API comprises four participants:
-
-* *The Root Aggregate:* The primary entry point maintaining the parent protocol (e.g., `ValidationSuite`).
-* *The Context Transition Selector:* A message dispatch initiating the context shift (e.g., `#subject`).
-* *The Transitional Scope:* An intermediate interface representing the pending sub-operation (e.g., `ChildRequirement`).
-* *The Context Bridge:* An internal implementation capturing context and returning execution focus to the Root Aggregate.
-
-The defining characteristic of this state-chaining idiom is automatic scope reversion. Unlike standard fluent builders that retain sub-context state, terminal messages within a transitional scope explicitly return the parent aggregate identity.
-
-	// Linear State-Chaining Fluent API
-	ValidationSuite #new
-		#add(PresenceConstraint #new)               // Parent aggregate state
-		#subject { f -> f #email } #add(Email #new) // Transition to sub-context -> fulfilment -> scope reversion
-		#add(NextConstraint #new)                   // Continuation on parent aggregate
-
-This state-chaining design ensures single-responsibility boundaries for each message send:
-
-* *Context Transition:* The `#subject` selector projects the target.
-* *Context Fulfilment:* The `#add` message on the transitional scope completes the sub-operation.
-
-By decoupling these concerns, the parent aggregate remains encapsulated. It avoids direct interaction with extraction logic, receiving instead the resulting identity node provided by the bridge upon completion. To implement this technique, the aggregate delegates to a context bridge encapsulating the parent reference and extraction logic.
-
-	// Method implementation inside Sovereign[T]
-	#! [R] Requirement[T, R] subject(Closure[T, R] supplier) {
-		^ RequirementBridge #new(this, supplier)
-	}
-
-	// Method implementation inside RequirementBridge[T, R]
-	#! [T] Sovereign[T] add(Constraint[R] node) {
-		// Construct internal mapping and update the parent aggregate
-		master #nodes #add(MappingNode #new(supplier, node))
-		^ master // Terminal scope reversion to parent aggregate
-	}
-
-This state-chaining technique prevents protocol expansion. As system architectures scale, it absorbs structural complexity directly into the object graph avoiding proliferating overloaded method signatures.
 
 ## The Meta-level synthesis
 

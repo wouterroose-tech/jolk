@@ -1,0 +1,26 @@
+~ demo.validation.rules;
+
++ demo.validation.core.Predicate;
++ demo.validation.core.ExecutionContext;
++ demo.validation.core.Interrupt;
++ demo.validation.core.Problem;
++ demo.validation.core.Severity;
++ demo.validation.domain.Document;
+
+///
+/// @author Wouter Roose
+
+#! class DocumentValidation : Predicate[Document] {
+
+    #: Boolean isValid(Document document) {
+        ^ #isValidType(document #type)
+    }
+
+    #- Boolean isValidType(String type) {
+        ^ type ~~ "pdf" || type ~~ "jpg"
+    }
+
+    #: Problem problem(Document document,  ExecutionContext context) {
+        ^ Problem #new(document, "pdf", "DOCUMENT_TYPE_INVALID",  Severity #ERROR)
+    }
+}

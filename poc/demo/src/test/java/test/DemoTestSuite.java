@@ -27,16 +27,16 @@ public class DemoTestSuite extends TestRunner {
         load("/demo/validation/domain/Person.jolk");
         load("/demo/validation/domain/User.jolk");
         // validation engine
-        load("/demo/validation/engine/Level.jolk");
-        load("/demo/validation/engine/Issue.jolk");
-        load("/demo/validation/engine/Interrupt.jolk");
-        load("/demo/validation/engine/ExecutionContext.jolk");
-        load("/demo/validation/engine/Node.jolk");
-        load("/demo/validation/engine/ChildValidation.jolk");
-        load("/demo/validation/engine/ChildrenValidation.jolk");
-        load("/demo/validation/engine/Validation.jolk");
-        load("/demo/validation/engine/Constraint.jolk");
-        load("/demo/validation/engine/ValidationSuite.jolk");
+        load("/demo/validation/core/Severity.jolk");
+        load("/demo/validation/core/Problem.jolk");
+        load("/demo/validation/core/Interrupt.jolk");
+        load("/demo/validation/core/ExecutionContext.jolk");
+        load("/demo/validation/core/Node.jolk");
+        load("/demo/validation/core/SubNode.jolk");
+        load("/demo/validation/core/SubNodes.jolk");
+        load("/demo/validation/core/Constraint.jolk");
+        load("/demo/validation/core/Predicate.jolk");
+        load("/demo/validation/core/Group.jolk");
         // business services
         load("/demo/validation/services/City.jolk");
         load("/demo/validation/services/GeoGraphicalService.jolk");
@@ -48,9 +48,9 @@ public class DemoTestSuite extends TestRunner {
         load("/demonstrators/CollectionLiteralDemonstrator.jolk");
         load("/demonstrators/CoreCollectionDemonstrator.jolk");
         // validation rules
-        load("/demo/validation/rules/SsnConstraint.jolk");
-        load("/demo/validation/rules/ZipConstraint.jolk");
-        load("/demo/validation/rules/DocumentConstraint.jolk");
+        load("/demo/validation/rules/SsnValidation.jolk");
+        load("/demo/validation/rules/ZipValidation.jolk");
+        load("/demo/validation/rules/DocumentValidation.jolk");
         load("/demo/validation/rules/ContactFormValidation.jolk");
     }
     
@@ -70,13 +70,13 @@ public class DemoTestSuite extends TestRunner {
         load("/demonstrators/CoreProtocolTest.jolk");
         load("/demonstrators/EqualityTest.jolk");
         load("/demonstrators/ExceptionHandlingTest.jolk");
-        load("/demo/validation/engine/ChildValidationTest.jolk");
-        load("/demo/validation/engine/ChildrenValidationTest.jolk");
-        load("/demo/validation/engine/LevelTest.jolk");
-        load("/demo/validation/engine/IssueTest.jolk");
-        load("/demo/validation/rules/DocumentConstraintTest.jolk");
-        load("/demo/validation/rules/SsnConstraintTest.jolk");
-        load("/demo/validation/rules/ZipConstraintTest.jolk");
+        load("/demo/validation/core/SubNodeTest.jolk");
+        load("/demo/validation/core/SubNodesTest.jolk");
+        load("/demo/validation/core/SeverityTest.jolk");
+        load("/demo/validation/core/ProblemTest.jolk");
+        load("/demo/validation/rules/DocumentValidationTest.jolk");
+        load("/demo/validation/rules/SsnValidationTest.jolk");
+        load("/demo/validation/rules/ZipValidationTest.jolk");
         load("/demo/validation/rules/ContactFormValidationTest.jolk");
         load("/mock/MockTest.jolk");
         load("/DemoTestRunner.jolk")
@@ -162,16 +162,16 @@ public class DemoTestSuite extends TestRunner {
     @Test
     public void runValidationTest() {
         Value testClass;
-        load("/demo/validation/rules/SsnConstraint.jolk");
-        testClass = load("/demo/validation/rules/SsnConstraintTest.jolk");
+        load("/demo/validation/rules/SsnValidation.jolk");
+        testClass = load("/demo/validation/rules/SsnValidationTest.jolk");
         runTestClass(testClass);
 
-        load("/demo/validation/rules/ZipConstraint.jolk");
-        testClass = load("/demo/validation/rules/ZipConstraintTest.jolk");
+        load("/demo/validation/rules/ZipValidation.jolk");
+        testClass = load("/demo/validation/rules/ZipValidationTest.jolk");
         runTestClass(testClass);
 
-        load("/demo/validation/rules/DocumentConstraint.jolk");
-        testClass = load("/demo/validation/rules/DocumentConstraintTest.jolk");
+        load("/demo/validation/rules/DocumentValidation.jolk");
+        testClass = load("/demo/validation/rules/DocumentValidationTest.jolk");
         runTestClass(testClass);
 
         load("/demo/validation/rules/ContactFormValidation.jolk");
@@ -182,16 +182,16 @@ public class DemoTestSuite extends TestRunner {
     @Test
     public void runValidationEngineTest() {
         Value testClass;
-        testClass = load("/demo/validation/engine/LevelTest.jolk");
+        testClass = load("/demo/validation/core/SeverityTest.jolk");
         runTestClass(testClass);
         
-        testClass = load("/demo/validation/engine/IssueTest.jolk");
+        testClass = load("/demo/validation/core/ProblemTest.jolk");
         runTestClass(testClass);
         
-        testClass = load("/demo/validation/engine/ChildValidationTest.jolk");
+        testClass = load("/demo/validation/core/SubNodeTest.jolk");
         runTestClass(testClass);
         
-        testClass = load("/demo/validation/engine/ChildrenValidationTest.jolk");
+        testClass = load("/demo/validation/core/SubNodesTest.jolk");
         runTestClass(testClass);
     }
     

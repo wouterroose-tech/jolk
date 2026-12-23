@@ -1,4 +1,4 @@
-package demo.validation.engine;
+package demo.validation.core;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -12,21 +12,21 @@ public class ExecutionContextTest  extends JolcTestBase {
 
     private Value issueType() {
         String source = """
-            ~ demo.validation.engine;
-            record Issue {
+            ~ demo.validation.core;
+            record Problem {
                 Object subject;
                 String message;
-                Level level;
+                Severity level;
                 Boolean concerns(Object subject) { ^ #subject == subject }
-                Boolean match(Level level) { ^ #level == level }
+                Boolean match(Severity level) { ^ #level == level }
             }""";
         return eval(source);
     }
 
     private Value levelEnum() {
         String source = """
-            ~ demo.validation.engine;
-            enum Level {
+            ~ demo.validation.core;
+            enum Severity {
                 ERROR; WARNING; INFO; DEBUG;
                 Boolean isError() { ^ self == ERROR }
             }""";  
@@ -35,16 +35,16 @@ public class ExecutionContextTest  extends JolcTestBase {
 
     private Value executionContext() {
         String source = """
-            ~ demo.validation.engine;
+            ~ demo.validation.core;
             & java.util.function.Predicate;
             & java.util.ArrayList;
-            & demo.validation.engine.Level.WARNING;
+            & demo.validation.core.Severity.WARNING;
             class ExecutionContext {
-                stable ArrayList[Issue] issues = #[];
-                Self add(Object subject, Issue issue) {
+                stable ArrayList[Problem] issues = #[];
+                Self add(Object subject, Problem issue) {
                     #issues #add(issue)
                 }
-                Boolean hasIssue() {
+                Boolean hasProblem() {
                     ^ !#issues #isEmpty
                 }
                 Boolean hasError() {
@@ -53,10 +53,10 @@ public class ExecutionContextTest  extends JolcTestBase {
                 Boolean hasWarning() {
                     ^ #hasMatch { i -> i #match(WARNING) }
                 }
-                Boolean hasIssue(Object subject) {
+                Boolean hasProblem(Object subject) {
                     ^ #hasMatch { i -> i #concerns(subject) }
                 }
-                private Boolean hasMatch(Predicate[Issue] p) {
+                private Boolean hasMatch(Predicate[Problem] p) {
                     ^ #issues #anyMatch(p)
                 }
             }""";  
@@ -71,19 +71,19 @@ public class ExecutionContextTest  extends JolcTestBase {
     }
 
     @Test
-    void testIssue() {
+    void testProblem() {
         Value levelClass = this.levelEnum();
         Value issueClass = this.issueType();
         Value level = levelClass.getMember("ERROR");
         Value issue = issueClass.invokeMember("new", null, "Test message", level);
         Value context = this.executionContext().invokeMember("new");
-        assertFalse(context.invokeMember("hasIssue").asBoolean());
+        assertFalse(context.invokeMember("hasProblem").asBoolean());
         assertFalse(context.invokeMember("hasError").asBoolean());
         assertFalse(context.invokeMember("hasWarning").asBoolean());
 
         // ERROR
         context.invokeMember("add", null, issue);
-        assertTrue(context.invokeMember("hasIssue").asBoolean());
+        assertTrue(context.invokeMember("hasProblem").asBoolean());
         assertTrue(context.invokeMember("hasError").asBoolean());
         assertFalse(context.invokeMember("hasWarning").asBoolean());
 

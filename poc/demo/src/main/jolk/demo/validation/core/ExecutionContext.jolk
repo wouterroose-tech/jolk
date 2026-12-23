@@ -1,0 +1,45 @@
+~ demo.validation.core;
+
++ java.util.ArrayList;
++ java.util.function.Predicate;
+
+/// # ExecutionContext
+///
+/// This class collects problems during execution.
+///
+/// @author Wouter Roose
+
+class ExecutionContext {
+
+    ArrayList[Problem] problems;
+
+    meta new() {
+        ^ super #new #problems(#[])
+    }
+
+    add(Object subject, Problem problem) {
+        #problems #add(problem)
+    }
+
+    Boolean hasProblem() {
+        ^ ! #problems #isEmpty
+    }
+    
+    Boolean hasError() {
+        ^ #hasMatch { i -> i #severity #isError }
+    }
+
+    Boolean hasWarning() {
+        ^ #hasMatch { i -> i #match(WARNING) }
+    }
+
+    Boolean hasProblem(Object subject) {
+        ^ #hasMatch { i -> i #concerns(subject)}
+    }
+
+    /// Returns true if any problem matches the predicate.
+    private Boolean hasMatch(Predicate[Problem] p) {
+        ^ #problems #anyMatch(p)
+    }
+
+}

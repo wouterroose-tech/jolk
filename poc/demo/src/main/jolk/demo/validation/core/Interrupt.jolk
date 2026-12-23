@@ -1,0 +1,18 @@
+~ demo.validation.core;
+
+/// # Interrupt
+/// 
+/// An internal marker used to halt execution.
+///
+/// @author Wouter Roose
+
+private class Interrupt extends RuntimeException {
+
+    meta constant Interrupt HALT = Interrupt #new;
+
+    meta Interrupt new() {
+        // Disable stack trace.
+        ^ super #new("Validation Halt", null, false, false)
+    }
+    
+}

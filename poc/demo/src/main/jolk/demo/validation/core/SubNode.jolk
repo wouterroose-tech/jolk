@@ -1,0 +1,24 @@
+~ demo.validation.core;
+
++ java.util.function.Function;
+
+/// # SubNode
+///
+/// This class demonstrates Jolk's ability to handle logic
+/// through functional messaging and safe null navigation.
+///
+/// - **R**: The type of the supplied subnode.
+///
+/// @author Wouter Roose
+
+package final class SubNode[T, R] extends Node[T] {
+
+    Constraint[R] validation;
+    Function[T, R] supplier;
+
+    /// Propagate to the subnode
+    @Override
+    accept(T subject, ExecutionContext context) {
+        #supplier #apply(subject) #ifPresent { node -> #validation #accept(node, context) }
+    }
+}

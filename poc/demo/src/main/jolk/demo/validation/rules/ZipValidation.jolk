@@ -1,10 +1,10 @@
 ~ demo.validation.rules;
 
-+ demo.validation.engine.Constraint;
-+ demo.validation.engine.ExecutionContext;
-+ demo.validation.engine.Interrupt;
-+ demo.validation.engine.Issue;
-+ demo.validation.engine.Level;
++ demo.validation.core.Predicate;
++ demo.validation.core.ExecutionContext;
++ demo.validation.core.Interrupt;
++ demo.validation.core.Problem;
++ demo.validation.core.Severity;
 + demo.validation.domain.ContactForm;
 + demo.validation.services.GeoGraphicalService;
 
@@ -13,9 +13,9 @@
 ///
 /// @author Wouter Roose
 
-final class ZipConstraint : Constraint[ContactForm] {
+final class ZipValidation : Predicate[ContactForm] {
 
-    Boolean satisfiesPreCondition(ContactForm form, ExecutionContext executionContext) {
+    Boolean satisfiesPreCondition(ContactForm form, ExecutionContext context) {
         ^ form #zipCode  != 0
     }
 
@@ -27,7 +27,7 @@ final class ZipConstraint : Constraint[ContactForm] {
         ^ GeoGraphicalService #GGS #exists(zipCode) && MECHELEN #contains(zipCode)
     }
 
-    protected Issue getIssue(ContactForm form,  ExecutionContext executionContext) {
-        ^ Issue #new(form, "ZIP_INVALID",  Level #ERROR)
+    protected Problem problem(ContactForm form,  ExecutionContext context) {
+        ^ Problem #new(form, "ZIP_INVALID",  Severity #ERROR)
     }
 }

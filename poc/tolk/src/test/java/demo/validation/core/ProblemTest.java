@@ -1,4 +1,4 @@
-package demo.validation.engine;
+package demo.validation.core;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -7,23 +7,23 @@ import org.junit.jupiter.api.Test;
 
 import tolk.JolcTestBase;
 
-public class IssueTest extends JolcTestBase {
+public class ProblemTest extends JolcTestBase {
 
     private Value issueType() {
         String source = """
-            record Issue {
+            record Problem {
                 Object subject;
                 String message;
-                Level level;
+                Severity level;
                 Boolean concerns(Object subject) { ^ #subject == subject }
-                Boolean match(Level level) { ^ #level == level }
+                Boolean match(Severity level) { ^ #level == level }
             }""";
         return eval(source);
     }
 
     private Value levelEnum() {
         String source = """
-            enum Level {
+            enum Severity {
                 ERROR; WARNING; INFO; DEBUG; 
 
                 Boolean isError() { ^ self == ERROR }
@@ -36,9 +36,9 @@ public class IssueTest extends JolcTestBase {
 
     private Value issueTest() {
         String source = """
-            class IssueTest {
-                Boolean test_getIssue() {
-                    Issue issue = Issue #new(null, "INVALID",  Level #ERROR);
+            class ProblemTest {
+                Boolean test_getProblem() {
+                    Problem issue = Problem #new(null, "INVALID",  Severity #ERROR);
                     ^ issue #message == "INVALID"  && issue #level #isError
                 }
             }""";  
@@ -53,18 +53,18 @@ public class IssueTest extends JolcTestBase {
     }
 
     @Test
-    void testIssue() {
+    void testProblem() {
         Value level = this.levelEnum().getMember("ERROR");
         Value issue = this.issueType().invokeMember("new", null, "Test message", level);
         assertTrue(issue.invokeMember("match", level).asBoolean());
     }
 
     @Test
-    public void test_getIssue() {
+    public void test_getProblem() {
         this.issueType();
         this.levelEnum();
         Value testInstance = this.issueTest().invokeMember("new");
-        assertTrue(testInstance.invokeMember("test_getIssue").asBoolean());
+        assertTrue(testInstance.invokeMember("test_getProblem").asBoolean());
     }
 
 }

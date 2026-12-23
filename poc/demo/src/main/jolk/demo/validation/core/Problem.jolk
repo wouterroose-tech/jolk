@@ -1,0 +1,21 @@
+~ demo.validation.core;
+
+/// # Problem
+/// 
+/// @author Wouter Roose
+
+record Problem {
+    Object subject;
+    String message;
+    Severity severity;
+
+    /// Returns true if the problem concerns the given subject.
+    Boolean concerns(Object subject) {
+        ^ #subject == subject
+    }
+
+    /// Returns true if the problem concerns the given severity.
+    Boolean match(Severity severity) {
+        ^ #severity == severity
+    }
+}

@@ -1,7 +1,7 @@
 ~ demo.validation.rules;
 
 + demo.validation.domain.*;
-+ demo.validation.engine.*;
++ demo.validation.core.*;
 + jolk.test.api.TestCase;
 
 ///
@@ -26,11 +26,11 @@ class ContactFormValidationTest extends TestCase {
             #addDocument(Document #new("Photo", "jpg", "A jpg document", #[1, 2, 3]));
         
         context = #validate(form);
-        #assertFalse(context #hasIssue)
+        #assertFalse(context #hasProblem)
     }
 
     /// Test that validation fails when ...
-    ignore_test_ValidateContactForm_ZipConstraintIssue() {
+    ignore_test_ValidateContactForm_ZipValidationProblem() {
         
         // Create an invalid contact form
         person = Person #new
@@ -44,11 +44,11 @@ class ContactFormValidationTest extends TestCase {
             #description("Test description");
         
         ExecutionContext context = #validate(form);
-        #assertTrue(context #hasIssue && context #issues #size == 1)
+        #assertTrue(context #hasProblem && context #problems #size == 1)
     }
 
     /// Test that validation fails when ...
-    ignore_test_ValidateContactForm_SsnConstraintIssue() {
+    ignore_test_ValidateContactForm_SsnValidationProblem() {
         
         // Create an invalid contact form
         person = Person #new
@@ -63,12 +63,12 @@ class ContactFormValidationTest extends TestCase {
             #description("Test description");
         
         context = #validate(form);
-        // SsnConstraint is an interrupting issue and will stop further validation, so only one issue is registered
-        #assertTrue(context #hasIssue && context #issues #size == 1)
+        // SsnValidation is an interrupting problem and will stop further validation, so only one problem is registered
+        #assertTrue(context #hasProblem && context #problems #size == 1)
     }
 
     /// Test that validation fails when ...
-    ignore_test_ValidateContactForm_DocumentConstraintIssue() {
+    ignore_test_ValidateContactForm_DocumentPredicateProblem() {
         
         // Create an invalid contact form (2 documents with a wrong type)
         person = Person #new
@@ -84,7 +84,7 @@ class ContactFormValidationTest extends TestCase {
             #addDocument(Document #new("Sheet", "xls", "A spreadsheet document", #[1, 2, 3]));
         
         context = #validate(form);
-        #assertTrue(context #hasIssue && context #issues #size == 2)
+        #assertTrue(context #hasProblem && context #problems #size == 2)
     }
 
     ExecutionContext validate(ContactForm form) {

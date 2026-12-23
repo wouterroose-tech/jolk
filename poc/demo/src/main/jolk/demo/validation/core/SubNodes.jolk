@@ -1,10 +1,7 @@
 ~ demo.validation.core;
 
 + java.util.List;
-+ java.util.concurrent.StructuredTaskScope;
-+ java.util.concurrent.StructuredTaskScope.Joiner;
 + java.util.function.Function;
-+ java.lang.foreign.MemorySegment.Scope;
 
 /// # SubNodes
 /// Validation node that visits a collection of subnodes.
